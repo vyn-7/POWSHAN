@@ -260,9 +260,7 @@
         <p class="intro__kicker">moving day</p>
         <h2 id="intro-title">Who is moving in?</h2>
         <p class="intro__lede">
-          You have just moved to the valley for a quieter life on the farm. You came with your two cats, Sean and
-          Powi — a couple, and the whole reason the place is called POWSHAN. The other cats are out there somewhere,
-          and you will meet them one by one.
+          A wild field, a cottage with a red roof, and two cats who have slept the whole way here.
         </p>
         <label class="intro__label" for="farmer-name">Your name</label>
         <input
@@ -286,6 +284,25 @@
           </button>
         </div>
         <button id="intro-begin" class="btn btn--primary" type="button">Open the gate</button>
+      </dialog>
+
+      <dialog id="cutscene" class="cutscene" aria-labelledby="cutscene-title">
+        <div class="cutscene__grain" aria-hidden="true"></div>
+        <figure class="cutscene__art">
+          <canvas id="cutscene-art" width="224" height="140" aria-hidden="true"></canvas>
+        </figure>
+        <div class="cutscene__body">
+          <p id="cutscene-kicker" class="cutscene__kicker"></p>
+          <h2 id="cutscene-title"></h2>
+          <p id="cutscene-text" class="cutscene__text"></p>
+          <footer class="cutscene__foot">
+            <span id="cutscene-count" class="cutscene__count"></span>
+            <div class="cutscene__actions">
+              <button id="cutscene-skip" class="textbtn" type="button">Skip the story</button>
+              <button id="cutscene-next" class="btn btn--primary btn--inline" type="button">Continue</button>
+            </div>
+          </footer>
+        </div>
       </dialog>
 
       <dialog id="letter" class="letter" aria-labelledby="letter-title">

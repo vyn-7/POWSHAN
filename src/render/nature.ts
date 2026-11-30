@@ -104,6 +104,51 @@ function oakCanopy(ctx: Ctx, cx: number, cy: number, rx: number, ry: number, see
   }
 }
 
+function firBough(
+  ctx: Ctx,
+  cx: number,
+  y: number,
+  half: number,
+  tall: number,
+  seed: number,
+  body: string,
+  light: string,
+): void {
+  const bag = new Bag(seed);
+  // A ragged, drooping triangular bough.
+  for (let yy = 0; yy < tall; yy++) {
+    const t = yy / Math.max(1, tall - 1);
+    const span = Math.round(half * (0.2 + 0.8 * Math.pow(t, 0.7)));
+    const left = cx - span - (t > 0.5 ? bag.int(0, 2) : 0);
+    const right = cx + span + (t > 0.5 ? bag.int(0, 2) : 0);
+    ctx.fillStyle = body;
+    ctx.fillRect(left, y + yy, right - left, 1);
+    if (t > 0.52) {
+      ctx.fillStyle = C.leafDark;
+      ctx.fillRect(left, y + yy, 2, 1);
+      ctx.fillRect(right - 2, y + yy, 2, 1);
+    }
+  }
+  // Sunlight catches the upper-left of each bough.
+  ctx.fillStyle = light;
+  for (let yy = 0; yy < tall * 0.55; yy += 2) {
+    const t = yy / Math.max(1, tall - 1);
+    const span = Math.round(half * (0.2 + 0.8 * Math.pow(t, 0.7)));
+    ctx.fillRect(cx - span + 1, y + yy, Math.max(2, Math.round(span * 0.9)), 1);
+  }
+  // Drooping needle fringe, longest near the trunk.
+  for (let x = -half; x <= half; x += 3) {
+    const t = Math.abs(x) / Math.max(1, half);
+    const drop = bag.int(1, 3) + Math.round((1 - t) * 2);
+    px(ctx, cx + x, y + tall - 1 + drop, body);
+    px(ctx, cx + x + 1, y + tall - 1 + drop, C.leafDark);
+  }
+  // Needle speckle.
+  for (let i = 0; i < 10; i++) {
+    px(ctx, cx + bag.int(-half, half), y + bag.int(0, tall), bag.chance(0.55) ? light : C.leafDark);
+  }
+}
+
 export function makeTree(kind: 'oak' | 'fir' | 'birch' | 'apple', scale: number, seed: number): Sprite {
   const bag = new Bag(seed);
   const baseW = kind === 'fir' ? 54 : kind === 'birch' ? 46 : kind === 'apple' ? 52 : 68;
@@ -118,27 +163,47 @@ export function makeTree(kind: 'oak' | 'fir' | 'birch' | 'apple', scale: number,
   softShadow(ctx, cx, h - 1, w * 0.28, Math.max(3, 4 * scale));
 
   if (kind === 'fir') {
-    trunk(ctx, cx, bottom, h * 0.28, Math.max(4, 5 * scale), seed);
-    const tiers = 6;
-    for (let i = 0; i < tiers; i++) {
-      const t = i / tiers;
-      const y = Math.round(h * (0.16 + t * 0.58));
-      const half = Math.round(w * (0.12 + t * 0.38));
-      ctx.fillStyle = C.leaf[0];
-      for (let yy = 0; yy < Math.round(h * 0.15); yy++) {
-        const span = Math.round(half * (1 - yy / (h * 0.15)));
-        ctx.fillRect(cx - span, y + yy, span * 2, 1);
-      }
-      ctx.fillStyle = C.leaf[2];
-      for (let yy = 1; yy < Math.round(h * 0.15); yy += 2) {
-        const span = Math.round(half * (1 - yy / (h * 0.15))) - 1;
-        ctx.fillRect(cx - span, y + yy, span * 2, 1);
-      }
-      linePx(ctx, cx - 2, y - 2, cx, y + 3, C.leafDark);
+    trunk(ctx, cx, bottom, h * 0.34, Math.max(4, 5 * scale), seed);
+    // A solid dark cone behind the boughs, so the tree never reads as a comb.
+    const coneTop = Math.round(h * 0.03);
+    const coneBottom = Math.round(h * 0.82);
+    for (let yy = coneTop; yy < coneBottom; yy++) {
+      const t = (yy - coneTop) / Math.max(1, coneBottom - coneTop);
+      const span = Math.round(w * (0.02 + t * 0.42));
+      ctx.fillStyle = C.leafDark;
+      ctx.fillRect(cx - span, yy, span * 2, 1);
     }
-    // tip
-    leafyBlob(ctx, cx, h * 0.13, w * 0.13, h * 0.06, C.leaf[1], seed);
-    leafyBlob(ctx, cx - 2, h * 0.115, w * 0.08, h * 0.035, C.leaf[3], seed + 4);
+    const tiers = 7;
+    const top = Math.round(h * 0.045);
+    const span = Math.round(h * 0.6);
+    for (let i = 0; i < tiers; i++) {
+      const t = i / (tiers - 1);
+      const y = Math.round(top + t * span);
+      const half = Math.round(w * (0.08 + t * 0.38));
+      const tall = Math.round(h * (0.15 + t * 0.09));
+      firBough(
+        ctx,
+        cx,
+        y,
+        half,
+        tall,
+        seed + i * 13,
+        i % 2 === 0 ? C.leaf[1] : C.leaf[2],
+        i % 2 === 0 ? C.leaf[4] : C.leaf[3],
+      );
+    }
+    // Tip and a couple of pinecones.
+    firBough(ctx, cx, Math.round(h * 0.01), Math.round(w * 0.08), Math.round(h * 0.12), seed + 91, C.leaf[2], C.leaf[4]);
+    const cones: Array<[number, number]> = [
+      [cx - Math.round(w * 0.2), Math.round(h * 0.62)],
+      [cx + Math.round(w * 0.24), Math.round(h * 0.7)],
+      [cx - Math.round(w * 0.1), Math.round(h * 0.75)],
+    ];
+    for (const [x, y] of cones) {
+      ellipse(ctx, x, y, 2.4, 1.8, C.woodDark);
+      ellipse(ctx, x, y - 0.5, 1.8, 1.2, C.wood);
+      px(ctx, x, y - 2, C.woodLight);
+    }
     return sprite(canvas);
   }
 

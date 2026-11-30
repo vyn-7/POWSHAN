@@ -1,7 +1,9 @@
 import { CROPS, HOTBAR, ITEMS, type CropId, type ItemId } from '../data/crops';
 import { CATS } from '../data/cats';
+import { STORY_PAGES } from '../data/story';
 import { coinDataUrl, coinIcon, itemIcon, leafSprite, weatherIcon } from '../render/icons';
 import { catPortrait } from '../render/cats';
+import { storyArt } from '../render/cutscene';
 import { farmerBust, type FarmerAvatar } from '../render/farmer';
 import { QUESTS, completedCount, questDone, type QuestProgress } from '../systems/quests';
 import type { SaveData, SaveSummary } from '../systems/save';
@@ -11,6 +13,7 @@ import { clockLabel, seasonFor } from '../systems/time';
 export interface HudBridge {
   start(): void;
   beginValley(name: string, avatar: FarmerAvatar): void;
+  cutsceneDone(): void;
   resume(): void;
   openJournal(tab?: 'notes' | 'cats' | 'build'): void;
   selectSlot(index: number): void;
@@ -86,6 +89,14 @@ export class Hud {
   private readonly confirm = must<HTMLDialogElement>('confirm');
   private readonly sleepDialog = must<HTMLDialogElement>('sleep');
   private readonly intro = must<HTMLDialogElement>('intro');
+  private readonly cutscene = must<HTMLDialogElement>('cutscene');
+  private readonly cutsceneArt = must<HTMLCanvasElement>('cutscene-art');
+  private readonly cutsceneKicker = must<HTMLElement>('cutscene-kicker');
+  private readonly cutsceneTitle = must<HTMLElement>('cutscene-title');
+  private readonly cutsceneText = must<HTMLElement>('cutscene-text');
+  private readonly cutsceneCount = must<HTMLElement>('cutscene-count');
+  private readonly cutsceneNext = must<HTMLButtonElement>('cutscene-next');
+  private storyIndex = 0;
   private readonly letter = must<HTMLDialogElement>('letter');
   private readonly tutorial = must<HTMLDialogElement>('tutorial');
   /** Show the controls/objectives card once, after a brand-new valley's letter. */
@@ -173,6 +184,49 @@ export class Hud {
     }, 80);
   }
 
+  openCutscene(): void {
+    this.closeAll();
+    this.storyIndex = 0;
+    this.renderStoryPage();
+    this.open(this.cutscene);
+    this.cutsceneNext.focus();
+  }
+
+  private renderStoryPage(): void {
+    const page = STORY_PAGES[this.storyIndex];
+    if (!page) return;
+    const art = storyArt(page.art);
+    this.cutsceneArt.width = art.width;
+    this.cutsceneArt.height = art.height;
+    const ctx = this.cutsceneArt.getContext('2d');
+    if (ctx) {
+      ctx.imageSmoothingEnabled = false;
+      ctx.clearRect(0, 0, art.width, art.height);
+      ctx.drawImage(art, 0, 0);
+    }
+    this.cutsceneKicker.textContent = page.kicker;
+    this.cutsceneTitle.textContent = page.title;
+    this.cutsceneText.textContent = page.text;
+    this.cutsceneCount.textContent = `${this.storyIndex + 1} / ${STORY_PAGES.length}`;
+    this.cutsceneNext.textContent =
+      this.storyIndex === STORY_PAGES.length - 1 ? 'Step into the valley' : 'Continue';
+  }
+
+  private advanceStory(): void {
+    if (this.storyIndex < STORY_PAGES.length - 1) {
+      this.storyIndex += 1;
+      this.renderStoryPage();
+      return;
+    }
+    this.finishStory();
+  }
+
+  private finishStory(): void {
+    this.storyIndex = STORY_PAGES.length - 1;
+    this.cutscene.close();
+    this.bridge?.cutsceneDone();
+  }
+
   get modalOpen(): boolean {
     return [
       this.journal,
@@ -181,6 +235,7 @@ export class Hud {
       this.confirm,
       this.sleepDialog,
       this.intro,
+      this.cutscene,
       this.letter,
       this.tutorial,
       this.finale,
@@ -348,6 +403,10 @@ export class Hud {
     });
     this.intro.addEventListener('cancel', (event) => event.preventDefault());
 
+    must<HTMLButtonElement>('cutscene-next').addEventListener('click', () => this.advanceStory());
+    must<HTMLButtonElement>('cutscene-skip').addEventListener('click', () => this.finishStory());
+    this.cutscene.addEventListener('cancel', (event) => event.preventDefault());
+
     this.shopBody.addEventListener('click', (event) => {
       const target = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-buy]');
       if (target) {
@@ -504,6 +563,7 @@ export class Hud {
       this.confirm,
       this.sleepDialog,
       this.intro,
+      this.cutscene,
       this.letter,
       this.tutorial,
       this.finale,

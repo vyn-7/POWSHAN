@@ -506,6 +506,10 @@ button:disabled {
   display: none;
 }
 
+.dialogue__body {
+  min-width: 0;
+}
+
 .dialogue__portrait {
   width: calc(40 * var(--u) * 1px);
   height: calc(35 * var(--u) * 1px);
@@ -537,6 +541,7 @@ button:disabled {
   font-size: calc(6.6 * var(--u) * 1px);
   line-height: 1.4;
   color: var(--ink-soft);
+  overflow-wrap: anywhere;
 }
 
 .dialogue__dots {
@@ -811,23 +816,25 @@ body.is-touch .prompt {
 
 body.is-touch .dialogue {
   bottom: calc(48 * var(--u) * 1px + env(safe-area-inset-bottom));
-  width: min(86%, calc(320 * var(--u) * 1px));
-  grid-template-columns: calc(34 * var(--u) * 1px) 1fr auto;
-  gap: calc(5 * var(--u) * 1px);
+  width: min(88%, 560px);
+  max-height: 34dvh;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: calc(5 * var(--u) * 1px) calc(6 * var(--u) * 1px);
+  padding: calc(5 * var(--u) * 1px) calc(7 * var(--u) * 1px);
 }
 
 body.is-touch .dialogue__portrait {
-  width: calc(34 * var(--u) * 1px);
-  height: calc(30 * var(--u) * 1px);
+  width: max(38px, calc(32 * var(--u) * 1px));
+  height: max(33px, calc(28 * var(--u) * 1px));
 }
 
 body.is-touch .dialogue__name {
-  font-size: calc(6.8 * var(--u) * 1px);
+  font-size: max(11px, calc(6.8 * var(--u) * 1px));
 }
 
 body.is-touch .dialogue__text {
-  font-size: calc(5.8 * var(--u) * 1px);
-  line-height: 1.35;
+  font-size: max(11px, calc(5.8 * var(--u) * 1px));
+  line-height: 1.4;
 }
 
 body.is-touch .toast {
@@ -1131,6 +1138,7 @@ body.is-touch .touch__btn {
 
 .btn--inline {
   width: auto;
+  min-width: 0;
   justify-content: center;
   font-size: 13px;
   min-height: 36px;
@@ -1209,9 +1217,10 @@ dialog::backdrop {
 .intro {
   position: relative;
   width: min(92vw, 520px);
+  max-height: 92dvh;
   margin: auto;
   padding: 26px 28px 24px;
-  overflow: hidden;
+  overflow-y: auto;
   background:
     linear-gradient(180deg, rgba(255, 249, 231, 0.7), transparent 42%),
     var(--paper);
@@ -1351,21 +1360,219 @@ dialog::backdrop {
 
 @media (max-height: 620px) {
   .intro {
-    padding: 18px 22px;
+    padding: 16px 20px;
+  }
+
+  .intro h2 {
+    margin-bottom: 6px;
+    font-size: 26px;
   }
 
   .intro__lede {
-    margin-bottom: 12px;
-    font-size: 12.5px;
+    margin-bottom: 10px;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  .intro__label {
+    margin-bottom: 4px;
+    font-size: 10px;
+  }
+
+  .avatar {
+    gap: 5px;
+    padding: 6px 8px 5px;
+    font-size: 12px;
   }
 
   .avatar canvas {
-    width: 56px;
-    height: 56px;
+    width: 44px;
+    height: 44px;
+  }
+
+  .avatars {
+    gap: 10px;
+    margin-bottom: 12px;
   }
 
   .intro__input {
-    margin-bottom: 12px;
+    margin-bottom: 10px;
+    padding: 6px 10px 5px;
+    font-size: 17px;
+  }
+
+  .intro .btn--primary {
+    min-height: 36px;
+    padding: 6px 12px;
+    font-size: 14px;
+  }
+}
+
+/* ------------------------------ the story ------------------------------- */
+
+.cutscene {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  width: min(94vw, 820px);
+  max-height: min(88dvh, 560px);
+  margin: auto;
+  overflow: hidden;
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  box-shadow:
+    inset 0 0 0 1px var(--paper-hi),
+    inset 0 0 0 4px #d6bb8b,
+    8px 10px 0 rgba(0, 0, 0, 0.32);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  animation: sheet-in 200ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.cutscene__grain {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0.35;
+  background-image: radial-gradient(rgba(90, 60, 30, 0.14) 0.5px, transparent 0.5px);
+  background-size: 3px 3px;
+  mix-blend-mode: multiply;
+}
+
+.cutscene__art {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  min-height: 280px;
+  padding: 16px;
+  overflow: hidden;
+  background: radial-gradient(130% 95% at 50% 32%, #33452f, #1b2419 72%);
+  border-right: 2px solid #b99a6d;
+  box-shadow: inset 0 0 0 5px #2b3827;
+}
+
+.cutscene__art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(120% 100% at 50% 45%, transparent 52%, rgba(8, 12, 8, 0.42));
+}
+
+.cutscene__art canvas {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.35));
+}
+
+.cutscene__body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+  padding: 26px 30px 22px;
+  overflow-y: auto;
+}
+
+.cutscene__kicker {
+  margin: 0;
+  color: #7c5a38;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.cutscene__body h2 {
+  margin: 0;
+  font-size: clamp(30px, 4.4vw, 42px);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: 0.005em;
+}
+
+.cutscene__text {
+  margin: 0;
+  max-width: 40ch;
+  color: var(--ink-soft);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.cutscene__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1.5px solid #d6bb8b;
+}
+
+.cutscene__count {
+  color: #8a6a44;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+}
+
+.cutscene__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+@media (max-width: 560px) {
+  .cutscene {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 30dvh) minmax(0, 1fr);
+    width: min(94vw, 520px);
+    max-height: 92dvh;
+  }
+
+  .cutscene__art {
+    height: 30dvh;
+    min-height: 0;
+    padding: 10px;
+    border-right: 0;
+    border-bottom: 2px solid #b99a6d;
+    box-shadow: inset 0 0 0 4px #2b3827;
+  }
+
+  .cutscene__art canvas {
+    object-fit: contain;
+    object-position: center;
+  }
+
+  .cutscene__body {
+    padding: 16px 18px calc(16px + env(safe-area-inset-bottom));
+    gap: 6px;
+  }
+
+  .cutscene__body h2 {
+    font-size: 26px;
+  }
+
+  .cutscene__text {
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+
+  .cutscene__foot {
+    padding-top: 10px;
   }
 }
 
@@ -1469,6 +1676,8 @@ dialog::backdrop {
 
 .sheet__body {
   position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
   padding: 16px 20px 18px;
   scrollbar-color: #b99a6d #e7d4ae;
@@ -2392,5 +2601,53 @@ dialog::backdrop {
 @media (max-width: 560px) {
   .tutorial {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Short landscape phones: keep the letter and tutorial cards inside the screen. */
+@media (max-height: 620px) {
+  .sheet__head {
+    padding: 12px 16px 9px;
+  }
+
+  .sheet h2 {
+    font-size: 20px;
+  }
+
+  .sheet__body {
+    padding: 12px 16px 14px;
+  }
+
+  .sheet__body > .lede {
+    margin-bottom: 10px;
+    font-size: 12.5px;
+  }
+
+  .tutorial {
+    gap: 8px 16px;
+    margin: 8px 0 12px;
+  }
+
+  .tutorial h3 {
+    margin-bottom: 5px;
+    font-size: 12px;
+  }
+
+  .tutorial ul {
+    gap: 4px;
+  }
+
+  .tutorial li {
+    font-size: 12px;
+    line-height: 1.3;
+  }
+
+  .letter {
+    padding: 20px 20px 18px;
+  }
+
+  .letter__body {
+    font-size: 13px;
+    line-height: 1.5;
   }
 }

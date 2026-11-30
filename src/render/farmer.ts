@@ -385,10 +385,11 @@ function drawFarmer(ctx: Ctx, dir: Dir, frame: number, girl: boolean): void {
 
   hat(ctx, dir, bob);
 
-  // The butterfly clip is pinned in the back of the hair, so it only shows
-  // from the side and back — never from the front.
-  if (girl && dir !== 'down') {
-    butterflyClip(ctx, dir === 'up' ? 20 : 26, 20 + bob);
+  // The butterfly clip is pinned in the hair. From the side and back it sits
+  // behind the head; from the front it is pinned at the temple so it still
+  // reads at a glance.
+  if (girl) {
+    butterflyClip(ctx, dir === 'up' ? 20 : dir === 'down' ? 28 : 26, (dir === 'down' ? 17 : 20) + bob);
   }
 }
 

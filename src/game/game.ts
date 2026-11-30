@@ -213,6 +213,7 @@ export class Game implements HudBridge {
   private selected = 0;
   private mode: Mode = 'title';
   private busy = false;
+  private pendingStart: { name: string; avatar: FarmerAvatar } | null = null;
   private near: Near = null;
   private attractClock = 0;
   private hintTimer = 28;
@@ -337,7 +338,16 @@ export class Game implements HudBridge {
   beginValley(name: string, avatar: FarmerAvatar): void {
     this.audio.unlock();
     this.audio.click();
-    this.startNewValley(name, avatar);
+    this.pendingStart = { name, avatar };
+    this.hud.openCutscene();
+  }
+
+  cutsceneDone(): void {
+    const start = this.pendingStart;
+    this.pendingStart = null;
+    if (!start) return;
+    this.audio.unlock();
+    this.startNewValley(start.name, start.avatar);
   }
 
   private enterValley(): void {

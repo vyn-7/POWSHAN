@@ -422,41 +422,111 @@ export function makeBeehive(seed = 1): Sprite {
 /* ------------------------------- scarecrow -------------------------------- */
 
 export function makeScarecrow(): Sprite {
-  const w = 26;
-  const h = 40;
+  const w = 32;
+  const h = 48;
   const canvas = createCanvas(w, h);
   const ctx = context(canvas);
   const bag = new Bag(63);
-  softShadow(ctx, w / 2, h - 1, 8, 2, 0.18);
-  rect(ctx, 12, 14, 3, 24, C.woodDark);
-  rect(ctx, 3, 20, 21, 3, C.woodDark);
-  rect(ctx, 4, 19, 19, 2, C.wood);
-  // shirt
-  rect(ctx, 6, 17, 14, 12, '#b65a43');
-  rect(ctx, 7, 18, 12, 4, '#d77b60');
-  rect(ctx, 6, 27, 14, 2, '#8f4131');
-  px(ctx, 10, 23, C.cream);
-  px(ctx, 15, 22, C.cream);
-  rect(ctx, 2, 18, 3, 3, '#d9b566');
-  rect(ctx, 21, 18, 3, 3, '#d9b566');
-  // head
-  rect(ctx, 8, 8, 10, 9, C.creamDeep);
-  rect(ctx, 9, 9, 8, 7, '#e8cba0');
-  px(ctx, 10, 11, C.inkSoft);
-  px(ctx, 15, 11, C.inkSoft);
-  rect(ctx, 11, 14, 4, 1, C.inkSoft);
-  px(ctx, 12, 15, C.inkSoft);
-  // hat
-  rect(ctx, 5, 6, 16, 2, C.hat);
-  rect(ctx, 8, 3, 10, 4, C.hatShade);
-  rect(ctx, 9, 3, 8, 2, C.hatLight);
-  rect(ctx, 8, 6, 10, 1, C.hatBand);
-  // a crow
-  rect(ctx, 19, 4, 3, 2, C.ink);
-  px(ctx, 22, 4, C.gold);
-  px(ctx, 20, 3, C.ink);
-  // straw
-  for (let i = 0; i < 6; i++) px(ctx, bag.int(5, 21), 30 + bag.int(0, 5), C.hat);
+  softShadow(ctx, w / 2, h - 1, 10, 2.5, 0.2);
+
+  // Weathered post and crossbar.
+  rect(ctx, 15, 19, 3, 28, C.woodDark);
+  rect(ctx, 16, 20, 1, 26, C.wood);
+  px(ctx, 15, 27, C.woodDarker);
+  px(ctx, 17, 35, C.woodDarker);
+  rect(ctx, 4, 24, 24, 3, C.woodDark);
+  rect(ctx, 5, 24, 22, 2, C.wood);
+  rect(ctx, 5, 24, 22, 1, C.woodLight);
+  // rope lashings at the shoulders
+  rect(ctx, 10, 23, 2, 4, '#c9a56f');
+  rect(ctx, 20, 23, 2, 4, '#c9a56f');
+  px(ctx, 10, 24, '#a17c4c');
+  px(ctx, 20, 24, '#a17c4c');
+
+  // Shirt: dark silhouette, sunlit body, faded hem.
+  rect(ctx, 9, 22, 14, 15, '#8f4131');
+  rect(ctx, 10, 23, 12, 13, '#b65a43');
+  rect(ctx, 10, 23, 3, 12, '#c96d52');
+  rect(ctx, 9, 35, 14, 3, '#8f4131');
+  // sleeves, with straw poking from the cuffs
+  rect(ctx, 4, 24, 6, 7, '#b65a43');
+  rect(ctx, 22, 24, 6, 7, '#b65a43');
+  rect(ctx, 4, 29, 6, 2, '#8f4131');
+  rect(ctx, 22, 29, 6, 2, '#8f4131');
+  for (let i = 0; i < 5; i++) {
+    px(ctx, 4 + i, 31 + bag.int(0, 2), C.hat);
+    px(ctx, 23 + i, 31 + bag.int(0, 2), C.gold);
+  }
+  // A patch, stitched on crooked.
+  rect(ctx, 13, 29, 4, 4, '#d77b60');
+  px(ctx, 13, 29, '#8f4131');
+  px(ctx, 16, 32, '#8f4131');
+  px(ctx, 14, 30, C.cream);
+  px(ctx, 15, 31, C.cream);
+  // Rope belt and knot.
+  rect(ctx, 9, 33, 14, 2, '#a17c4c');
+  rect(ctx, 9, 33, 14, 1, '#c9a56f');
+  px(ctx, 15, 35, '#c9a56f');
+  px(ctx, 16, 36, '#a17c4c');
+  // Straw at the neck and shoulders.
+  for (let i = 0; i < 9; i++) px(ctx, 9 + i, 21 + bag.int(0, 2), bag.chance(0.5) ? C.hat : C.gold);
+  for (let i = 0; i < 3; i++) px(ctx, 5 + bag.int(0, 3), 23 - bag.int(0, 2), C.hatLight);
+
+  // Burlap sack head.
+  rect(ctx, 10, 10, 12, 12, '#a17c4c');
+  rect(ctx, 11, 11, 10, 10, '#d9b380');
+  rect(ctx, 11, 11, 8, 2, '#e6c795');
+  rect(ctx, 11, 19, 10, 2, '#c49e68');
+  // seam down the side of the sack
+  for (let y = 12; y < 21; y += 2) px(ctx, 19, y, '#a17c4c');
+  // X-stitch eyes
+  const cross = (x: number, y: number): void => {
+    px(ctx, x - 1, y - 1, C.inkSoft);
+    px(ctx, x + 1, y - 1, C.inkSoft);
+    px(ctx, x, y, C.inkSoft);
+    px(ctx, x - 1, y + 1, C.inkSoft);
+    px(ctx, x + 1, y + 1, C.inkSoft);
+  };
+  cross(13, 15);
+  cross(18, 15);
+  // crooked stitched mouth
+  px(ctx, 13, 18, C.inkSoft);
+  px(ctx, 14, 19, C.inkSoft);
+  px(ctx, 15, 19, C.inkSoft);
+  px(ctx, 16, 18, C.inkSoft);
+  px(ctx, 17, 19, C.inkSoft);
+  // a patched cheek
+  rect(ctx, 18, 17, 3, 2, '#c49e68');
+  px(ctx, 18, 17, '#a17c4c');
+  px(ctx, 20, 18, '#a17c4c');
+
+  // Floppy straw hat.
+  rect(ctx, 6, 8, 20, 3, C.hatShade);
+  rect(ctx, 7, 8, 18, 2, C.hat);
+  rect(ctx, 8, 9, 16, 1, C.hatLight);
+  rect(ctx, 9, 3, 14, 6, C.hatShade);
+  rect(ctx, 10, 3, 12, 5, C.hat);
+  rect(ctx, 11, 3, 6, 2, C.hatLight);
+  rect(ctx, 9, 7, 14, 2, C.hatBand);
+  px(ctx, 9, 7, '#8f3b2c');
+  // straw bursting from under the brim
+  for (let i = 0; i < 5; i++) {
+    const x = 7 + i * 4;
+    px(ctx, x, 10 + bag.int(0, 1), C.gold);
+    px(ctx, x + 1, 11 + bag.int(0, 1), C.hat);
+  }
+
+  // Crow on the brim, head cocked.
+  rect(ctx, 23, 4, 4, 4, C.ink);
+  rect(ctx, 26, 3, 3, 3, C.ink);
+  px(ctx, 25, 2, C.ink);
+  px(ctx, 29, 4, C.gold);
+  px(ctx, 27, 3, C.cream);
+  px(ctx, 22, 8, C.ink);
+  px(ctx, 21, 9, C.ink);
+  px(ctx, 25, 8, C.goldDeep);
+  px(ctx, 23, 8, C.goldDeep);
+
   return sprite(canvas);
 }
 
