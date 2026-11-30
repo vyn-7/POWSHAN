@@ -6,18 +6,59 @@
     <title>Powshan — a little valley</title>
     <meta
       name="description"
-      content="A gentle farming game about coming home. Plant, water, meet six cats, and wake the old well."
+      content="A gentle, hand-pixelled farming game about coming home. Plant and water a wild field, befriend six real cats, and wake the old well when the moonflowers bloom."
     />
+    <link rel="canonical" href="https://powshan.vercel.app/" />
     <meta name="theme-color" content="#1b2419" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="author" content="vyn-7" />
+
+    <!-- Open Graph -->
+    <meta property="og:site_name" content="Powshan" />
     <meta property="og:title" content="Powshan — a little valley" />
-    <meta property="og:description" content="A hand-pixelled farming game about coming home." />
+    <meta
+      property="og:description"
+      content="A gentle, hand-pixelled farming game about coming home. Befriend six cats and wake the old well."
+    />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://powshan.vercel.app/" />
-    <meta property="og:image" content="/og.png" />
+    <meta property="og:image" content="https://powshan.vercel.app/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The pixel-art Powshan valley: a red-roofed cottage, a tilled field, and cats in the grass." />
+
+    <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Powshan — a little valley" />
+    <meta
+      name="twitter:description"
+      content="A gentle, hand-pixelled farming game about coming home. Befriend six cats and wake the old well."
+    />
+    <meta name="twitter:image" content="https://powshan.vercel.app/og.png" />
+    <meta name="twitter:image:alt" content="The pixel-art Powshan valley with a cottage, field, and cats." />
+
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="preload" href="/fonts/pixelify-sans.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/src/styles.css" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "VideoGame",
+        "name": "Powshan",
+        "description": "A gentle, hand-pixelled farming game about coming home. Plant and water a wild field, befriend six cats, and wake the old well.",
+        "url": "https://powshan.vercel.app/",
+        "image": "https://powshan.vercel.app/og.png",
+        "genre": ["Farming", "Simulation", "Casual"],
+        "gamePlatform": "Web (desktop and mobile)",
+        "applicationCategory": "Game",
+        "operatingSystem": "Any",
+        "author": { "@type": "Person", "name": "vyn-7" },
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      }
+    </script>
   </head>
   <body>
     <div id="app">

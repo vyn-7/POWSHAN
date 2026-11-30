@@ -1,0 +1,15 @@
+{
+  "name": "Powshan — a little valley",
+  "short_name": "Powshan",
+  "description": "A gentle, hand-pixelled farming game about coming home. Befriend six cats and wake the old well.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1b2419",
+  "theme_color": "#1b2419",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "maskable" }
+  ]
+}
