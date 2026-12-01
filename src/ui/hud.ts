@@ -668,7 +668,7 @@ export class Hud {
         <h3>What to do</h3>
         <ul>
           <li><b>Keep the field.</b> Hoe the fenced paddock, plant seeds from the stand, and water them. Sleep at the cottage door and the valley grows overnight. Rain does the watering for you.</li>
-          <li><b>Meet the cats.</b> Sean and Powi came with you. Four more live out here. Walk close to say hello, or press <b>C</b> to call. Mumu will come running — but she does not want to be touched.</li>
+          <li><b>Meet the cats.</b> Sean and Powi came with you. Five more live out here. Walk close to say hello, or press <b>C</b> to call. Mumu will come running — but she does not want to be touched.</li>
           <li><b>Wake the well.</b> Grow moonflowers and offer three blooms at the old well. The valley has been quiet for a long time.</li>
         </ul>
         <h3>The cats</h3>

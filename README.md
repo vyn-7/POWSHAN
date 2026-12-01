@@ -2,13 +2,13 @@
 
 # POWSHAN
 
-**A hand-pixelled farming game about six real cats, a wild field, and a well that has forgotten how to sing.**
+**A hand-pixelled farming game about seven real cats, a wild field, and a well that has forgotten how to sing.**
 
 [![Play the game](https://img.shields.io/badge/Play-powshan.vercel.app-2f7d32?style=for-the-badge&logo=vercel&logoColor=white)](https://powshan.vercel.app/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Vite](https://img.shields.io/badge/Vite-5.4-646cff?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
-[![Tests](https://img.shields.io/badge/tests-19%20passing-brightgreen?style=for-the-badge)](tests/)
+[![Tests](https://img.shields.io/badge/tests-21%20passing-brightgreen?style=for-the-badge)](tests/)
 
 **Play in your browser → [powshan.vercel.app](https://powshan.vercel.app/)** · no install, no account, works on desktop and mobile.
 
@@ -16,7 +16,7 @@
 
 ---
 
-POWSHAN is a small farming game you play at your own pace. You move into a cottage at the edge of a meadow with two cats, **Powi** and **Sean** — the couple the valley is named after. The field is overgrown, the old well has run dry, and four more cats live out there on their own terms. Hoe the field, plant and water crops, sleep to grow them overnight, befriend the cats one by one, and carry three moonflowers to the well to wake the valley.
+POWSHAN is a small farming game you play at your own pace. You move into a cottage at the edge of a meadow with two cats, **Powi** and **Sean** — the couple the valley is named after. The field is overgrown, the old well has run dry, and five more cats live out there on their own terms. Hoe the field, plant and water crops, sleep to grow them overnight, befriend the cats one by one, and carry three moonflowers to the well to wake the valley.
 
 There is no timer, no fail state, and no wrong way to spend a day.
 
@@ -27,7 +27,7 @@ Most "cozy game" projects are a stack of downloaded art packs and a game engine.
 ## What is in the box
 
 - **A hand-drawn valley** — terrain, cottage, cats, crops and props are all painted procedurally with the Canvas 2D API at a 480×270 internal resolution, then nearest-neighbour upscaled. No sprite sheets, no asset pipeline.
-- **Six cats with real behaviour** — each cat has a temperament (follow distance, call response, whether it dodges a pat, how long it takes to trust you). Personality is something you observe, not a line of dialogue you read.
+- **Seven cats with real behaviour** — each cat has a temperament (follow distance, call response, whether it dodges a pat, how long it takes to trust you). Personality is something you observe, not a line of dialogue you read.
 - **A complete farm loop** — till, plant, water, sleep, harvest, sell, buy seed. Weather (sun, rain, cloud) changes the day, and rain waters the field for you.
 - **A goal that ends** — grow moonflowers, offer three at the old well, and the valley wakes up. A short game with a real ending, not an idle loop.
 - **Deterministic and testable** — the simulation is pure and seeded, so the farm, weather and cat logic are covered by [Vitest](tests/) tests that run in CI in seconds.
@@ -75,7 +75,7 @@ The codebase is split so the simulation never touches the DOM. `Game` owns state
 ```
 src/
   core/      canvas helpers, input, fixed-step loop, seeded RNG, audio
-  data/      crop definitions and the six cat profiles
+  data/      crop definitions and the seven cat profiles
   render/    palette + every sprite and terrain painter (all procedural)
   systems/   time, farming, quests, save/load
   ui/        DOM HUD, journal, shop, dialogs

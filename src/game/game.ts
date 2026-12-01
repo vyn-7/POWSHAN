@@ -134,6 +134,8 @@ interface CatActor {
   playClock: number;
   /** The cat this one is playing/chasing with. */
   playMate: string;
+  /** Countdown until a talkative cat pipes up with a loud meow. */
+  chatterClock: number;
   /** A little pixel emote above the cat: !, ?, Z. */
   emote: string;
   emoteClock: number;
@@ -178,6 +180,10 @@ const PET_LINES: Record<CatId, string[]> = {
   mumu: [
     'Mumu leans in until her whiskers almost touch your hand — then pours herself sideways, out of reach.',
     'She accepts the space beside you, not the hand. You leave it at that.',
+  ],
+  dani: [
+    'Dani answers your hand with a meow before it lands — loud, delighted, entirely chill about it.',
+    'He leans into the pat, then keeps talking, a stream of unbothered meows about nothing in particular.',
   ],
 };
 
@@ -643,6 +649,7 @@ export class Game implements HudBridge {
         cuddleClock: 0,
         playClock: 0,
         playMate: '',
+        chatterClock: 3 + Math.random() * 6,
         emote: '',
         emoteClock: 0,
       };
@@ -1175,6 +1182,16 @@ export class Game implements HudBridge {
       cat.zoomClock = Math.max(0, cat.zoomClock - dt);
       cat.emoteClock = Math.max(0, cat.emoteClock - dt);
       if (cat.emoteClock === 0) cat.emote = '';
+      // A talkative cat (Dani) keeps up a running commentary of loud meows.
+      if (temperament.chatter && cat.pose !== 'sleep' && this.mode === 'playing') {
+        cat.chatterClock -= dt;
+        if (cat.chatterClock <= 0) {
+          cat.chatterClock = 5 + Math.random() * 7;
+          this.audio.meow(profile.voice, 0.5);
+          cat.emote = '\u266a';
+          cat.emoteClock = 1.1;
+        }
+      }
       cat.cuddleClock = Math.max(0, cat.cuddleClock - dt);
       cat.playClock = Math.max(0, cat.playClock - dt);
       // A bonded pair that has settled together keeps a slow drift of hearts.

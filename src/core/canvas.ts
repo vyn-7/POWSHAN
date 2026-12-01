@@ -194,6 +194,7 @@ const FACE: Record<string, string> = {
   '?': '110001010000010',
   '/': '001001010100100',
   "'": '010010000000000',
+  '\u266a': '001001010110010', // a tiny quarter-note for talkative cats
   ' ': '000000000000000',
 };
 

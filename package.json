@@ -3,7 +3,7 @@
   "private": true,
   "version": "3.0.0",
   "type": "module",
-  "description": "A hand-pixelled farm valley for six real cats.",
+  "description": "A hand-pixelled farm valley for seven real cats.",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",

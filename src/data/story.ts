@@ -40,7 +40,7 @@ export const STORY_PAGES: StoryPage[] = [
     art: 'adidas',
     kicker: 'by the woodpile',
     title: 'Adidas',
-    text: 'Dark and dainty, with a pale chest and a tail she carries like a flag. Adidas will accept exactly one pat. Then another. Then she remembers she is busy and trots off, entirely pleased with herself.',
+    text: 'White and dainty, with a scatter of dark spots and a tail she carries like a flag. Adidas will accept exactly one pat. Then another. Then she remembers she is busy and trots off, entirely pleased with herself.',
   },
   {
     art: 'mingkay',
@@ -52,7 +52,13 @@ export const STORY_PAGES: StoryPage[] = [
     art: 'mumu',
     kicker: 'at the far gate',
     title: 'Mumu',
-    text: 'White with a dark saddle and a black tail, and the most particular cat of the six. Mumu crosses the grass to you, tail up, and stops a whisker short of your hand. She likes to be near. She does not like to be touched.',
+    text: 'White with a dark saddle and a black tail, and the most particular cat of the seven. Mumu crosses the grass to you, tail up, and stops a whisker short of your hand. She likes to be near. She does not like to be touched.',
+  },
+  {
+    art: 'dani',
+    kicker: 'by the water trough',
+    title: 'Dani',
+    text: 'White from the chest down, with a wash of tilapia over his head and along his back. Dani is the talkative one — he meows at you, at the trough, at nothing at all, loud and unbothered, narrating the whole slow afternoon.',
   },
   {
     art: 'well',

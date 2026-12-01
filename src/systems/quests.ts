@@ -23,8 +23,8 @@ export const QUESTS: QuestDef[] = [
   {
     id: 'cats',
     title: 'Meet the neighbours',
-    hint: 'Sean and Powi came with you. Four more cats keep their own hours out here — walk up, or call them with C.',
-    goal: 6,
+    hint: 'Sean and Powi came with you. Five more cats keep their own hours out here — walk up, or call them with C.',
+    goal: 7,
   },
   {
     id: 'harvest',

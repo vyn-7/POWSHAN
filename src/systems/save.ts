@@ -65,6 +65,7 @@ export const defaultSave = (): SaveData => ({
     adidas: { met: false, trust: 0 },
     mingkay: { met: false, trust: 0 },
     mumu: { met: false, trust: 0 },
+    dani: { met: false, trust: 0 },
   },
   stats: { harvests: 0, plantings: 0, pets: 0, days: 0 },
 });

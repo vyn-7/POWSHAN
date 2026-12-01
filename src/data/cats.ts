@@ -1,4 +1,4 @@
-export type CatId = 'sean' | 'powi' | 'uling' | 'adidas' | 'mingkay' | 'mumu';
+export type CatId = 'sean' | 'powi' | 'uling' | 'adidas' | 'mingkay' | 'mumu' | 'dani';
 
 /** How a cat actually behaves in the valley. The sim reads these, so a
  *  personality shows up as something you watch, not a sentence you read. */
@@ -18,6 +18,8 @@ export interface Temperament {
   bond?: CatId;
   /** 0..1 — chance, when idle, of breaking into a fast zoomie sprint. */
   zoomies?: number;
+  /** 0..1 — how often a talkative cat pipes up with a loud meow while awake. */
+  chatter?: number;
 }
 
 export interface CatProfile {
@@ -127,13 +129,14 @@ export const CATS: CatProfile[] = [
     note: 'cuddly on her own terms',
     line: 'Adidas accepts exactly one pat. Then another. Then she remembers she is busy and trots off with her tail high.',
     colors: {
-      fur: '#302f2d',
-      furDark: '#1e1d1c',
-      belly: '#4d4840',
-      patch: '#c3bcba',
+      fur: '#f4efe6',
+      furDark: '#d8d0c2',
+      belly: '#fffaf1',
+      patch: '#2b2724',
       eyes: '#c8c07a',
-      accent: '#8e8782',
+      accent: '#2b2724',
     },
+    headPatch: false,
     home: { x: 32.5, y: 15.4 },
     roam: 3.8,
     sleepiness: 0.5,
@@ -185,6 +188,28 @@ export const CATS: CatProfile[] = [
     energy: 0.6,
     voice: 2,
     temperament: { follow: 0.6, keepAway: 0, answers: 1.4, dodgesPat: true, settles: 7 },
+  },
+  {
+    id: 'dani',
+    name: 'Dani',
+    pronoun: 'he',
+    note: 'half white, half tilapia, all voice',
+    line: 'Dani is white from the chest down, with a wash of tilapia over his head and back. He opens his mouth before you reach him — one loud, unbothered meow, then another, as if narrating the whole afternoon.',
+    colors: {
+      fur: '#f2ece1',
+      furDark: '#cfc5b6',
+      belly: '#fffaf1',
+      patch: '#6b7850',
+      eyes: '#c8a24a',
+      accent: '#495334',
+    },
+    headPatch: true,
+    home: { x: 24.5, y: 13.5 },
+    roam: 3.0,
+    sleepiness: 0.3,
+    energy: 0.5,
+    voice: 4,
+    temperament: { follow: 0.55, keepAway: 8, answers: 0.9, dodgesPat: false, settles: 4, chatter: 0.7 },
   },
 ];
 

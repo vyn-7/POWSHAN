@@ -27,6 +27,13 @@ function paw(ctx: Ctx, x: number, y: number, fur: string, toes: string | undefin
   if (toes) rect(ctx, x, y + 4, 3, 1, toes);
 }
 
+/** A scatter of soft dark spots — Adidas is a white cat with cow-like patches. */
+function spots(ctx: Ctx, color: string, points: Array<[number, number, number]>): void {
+  for (const [x, y, r] of points) {
+    ellipse(ctx, x, y, r, r * 0.8, color);
+  }
+}
+
 function tail(ctx: Ctx, profile: CatProfile, frame: number, sleeping: boolean): void {
   // A cat can carry one solid tail colour (Mumu's is black from base to tip).
   const fur = profile.colors.tail ?? profile.colors.fur;
@@ -58,12 +65,28 @@ function body(ctx: Ctx, profile: CatProfile, frame: number): void {
   ellipse(ctx, 17, 20 + bob, 10, 6.5, furDark);
   ellipse(ctx, 17, 19 + bob, 9, 5.5, fur);
   ellipse(ctx, 17, 22 + bob, 6, 3, belly);
-  if (patch) {
-    ellipse(ctx, 13, 16 + bob, 4.5, 3, patch);
-    px(ctx, 9, 15 + bob, patch);
-    px(ctx, 16, 14 + bob, patch);
+  if (profile.id === 'adidas' && patch) {
+    spots(ctx, patch, [
+      [11, 16.5 + bob, 2],
+      [16.5, 15.5 + bob, 1.6],
+      [21, 17 + bob, 1.9],
+      [13.5, 19.5 + bob, 1.3],
+    ]);
+  } else if (patch) {
+    if (profile.headPatch) {
+      // A tilapia saddle over the top of the back; chest and belly stay white.
+      ellipse(ctx, 15, 15.5 + bob, 7.5, 3.2, patch);
+      ellipse(ctx, 21, 14.5 + bob, 4, 2.2, patch);
+      px(ctx, 8, 15 + bob, patch);
+      // Faint vertical bars, the way a tilapia's flank is banded.
+      for (const x of [12, 16, 20]) rect(ctx, x, 14 + bob, 1, 3, accent ?? patch);
+    } else {
+      ellipse(ctx, 13, 16 + bob, 4.5, 3, patch);
+      px(ctx, 9, 15 + bob, patch);
+      px(ctx, 16, 14 + bob, patch);
+    }
   }
-  if (accent) rect(ctx, 22, 13 + bob, 7, 2, accent);
+  if (accent && profile.id !== 'adidas' && !profile.headPatch) rect(ctx, 22, 13 + bob, 7, 2, accent);
   // fur texture
   px(ctx, 9, 17 + bob, furDark);
   px(ctx, 14, 15 + bob, furDark);
@@ -124,8 +147,15 @@ function headAt(ctx: Ctx, profile: CatProfile, cx: number, cy: number, sleepy: b
     ellipse(ctx, cx + 2, cy + 4, 6.5, 3.5, fur);
   }
   if (patch && profile.headPatch !== false) {
-    ellipse(ctx, cx - 3, cy - 4, 4, 3, patch);
-    px(ctx, cx + 1, cy - 5, patch);
+    if (profile.headPatch) {
+      // Tilapia over the top of the face; the muzzle and cheeks stay white.
+      ellipse(ctx, cx, cy - 4.5, 7, 3.5, patch);
+      px(ctx, cx - 7, cy - 4, patch);
+      px(ctx, cx + 6, cy - 4, patch);
+    } else {
+      ellipse(ctx, cx - 3, cy - 4, 4, 3, patch);
+      px(ctx, cx + 1, cy - 5, patch);
+    }
   }
   // tabby stripes on the forehead
   rect(ctx, cx - 1, cy - 7, 1, 2, furDark);
@@ -164,7 +194,19 @@ function paintCat(ctx: Ctx, profile: CatProfile, pose: CatPose, frame: number): 
     ellipse(ctx, 16, 25 + bob, 10, 4.5, furDark);
     ellipse(ctx, 16, 24 + bob, 9, 3.5, fur);
     ellipse(ctx, 17, 26 + bob, 5, 2, belly);
-    if (profile.colors.patch) ellipse(ctx, 12, 23 + bob, 4, 2, profile.colors.patch);
+    if (profile.id === 'adidas' && profile.colors.patch) {
+      spots(ctx, profile.colors.patch, [
+        [10.5, 22 + bob, 1.8],
+        [15, 21.5 + bob, 1.4],
+        [19.5, 22.5 + bob, 1.6],
+      ]);
+    } else if (profile.colors.patch) {
+      ellipse(ctx, 12, 23 + bob, 4, 2, profile.colors.patch);
+      if (profile.headPatch) {
+        ellipse(ctx, 18, 22 + bob, 5, 1.5, profile.colors.patch);
+        for (const x of [16, 20]) rect(ctx, x, 21 + bob, 1, 2, profile.colors.accent ?? profile.colors.patch);
+      }
+    }
     headAt(ctx, profile, 27, 22 + bob, true);
     return;
   }
@@ -183,7 +225,23 @@ function paintCat(ctx: Ctx, profile: CatProfile, pose: CatPose, frame: number): 
     ellipse(ctx, 17, 20 + bob, 5, 7.5, fur);
     // pale chest at the front
     ellipse(ctx, 20, 23 + bob, 3, 5, belly);
-    if (patch) ellipse(ctx, 13, 18 + bob, 3, 3, patch);
+    if (profile.id === 'adidas' && patch) {
+      spots(ctx, patch, [
+        [10, 24 + bob, 1.9],
+        [13.5, 22 + bob, 1.4],
+        [15.5, 19 + bob, 1.6],
+      ]);
+    } else if (patch) {
+      if (profile.headPatch) {
+        // Tilapia runs along the top of the resting back, never the chest.
+        ellipse(ctx, 11, 21 + bob, 4.5, 2.1, patch);
+        ellipse(ctx, 14.5, 18.5 + bob, 3.2, 1.9, patch);
+        ellipse(ctx, 16.5, 16.5 + bob, 2, 1.3, patch);
+        for (const x of [10, 13]) rect(ctx, x, 18 + bob, 1, 3, profile.colors.accent ?? patch);
+      } else {
+        ellipse(ctx, 13, 18 + bob, 3, 3, patch);
+      }
+    }
     // front legs straight down at the front
     rect(ctx, 20, 22 + bob, 3, 7, furDark);
     rect(ctx, 21, 22 + bob, 2, 6, fur);

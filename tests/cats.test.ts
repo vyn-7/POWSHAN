@@ -6,8 +6,8 @@ import { defaultSave, parseSave } from '../src/systems/save';
 const byId = (id: CatId) => CATS.find((cat) => cat.id === id);
 
 describe('the valley cats', () => {
-  it('keeps six distinct cats with real behaviour knobs', () => {
-    expect(CAT_TOTAL).toBe(6);
+  it('keeps seven distinct cats with real behaviour knobs', () => {
+    expect(CAT_TOTAL).toBe(7);
     expect(new Set(CATS.map((cat) => cat.id)).size).toBe(CAT_TOTAL);
     for (const cat of CATS) {
       expect(cat.name.length).toBeGreaterThan(1);
@@ -28,6 +28,28 @@ describe('the valley cats', () => {
     expect(mumu.temperament.follow).toBeGreaterThan(0.4);
   });
 
+  it('gives Dani a white body, a tilapia head/back patch, and a loud voice', () => {
+    const dani = byId('dani');
+    expect(dani).toBeDefined();
+    if (!dani) return;
+    expect(dani.pronoun).toBe('he');
+    expect(dani.headPatch).toBe(true);
+    expect(dani.colors.patch).toBeTruthy();
+    expect(dani.colors.fur.toLowerCase()).toBe('#f2ece1');
+    expect(dani.temperament.chatter).toBeGreaterThan(0.5);
+    expect(dani.temperament.settles).toBeGreaterThan(0);
+  });
+
+  it('draws Adidas mostly white with dark spots', () => {
+    const adidas = byId('adidas');
+    expect(adidas).toBeDefined();
+    if (!adidas) return;
+    expect(adidas.colors.fur.toLowerCase()).toBe('#f4efe6');
+    expect(adidas.colors.belly.toLowerCase()).toBe('#fffaf1');
+    expect(adidas.colors.patch?.toLowerCase()).toBe('#2b2724');
+    expect(adidas.headPatch).toBe(false);
+  });
+
   it('makes the other cats answer a call differently', () => {
     expect(byId('sean')?.temperament.answers).toBeGreaterThan(0.9);
     expect(byId('uling')?.temperament.answers).toBeLessThan(0.3);
@@ -35,7 +57,7 @@ describe('the valley cats', () => {
     expect(byId('powi')?.temperament.settles).toBeGreaterThan(0);
   });
 
-  it('counts all six cats in the neighbours quest', () => {
+  it('counts all seven cats in the neighbours quest', () => {
     const quest = QUESTS.find((entry) => entry.id === 'cats');
     expect(quest?.goal).toBe(CAT_TOTAL);
   });
