@@ -652,7 +652,11 @@ export function renderTerrain(): HTMLCanvasElement {
   for (const point of [STAND, SIGN, ORCHARD_BENCH, ...BEEHIVES, ...LANTERNS]) {
     ellipse(ctx, point.x, point.y + 2, 18, 5, 'rgba(126, 96, 60, 0.14)');
   }
-  ellipse(ctx, BRIDGE.cx, BRIDGE.cy + 6, 24, 5, 'rgba(126, 96, 60, 0.14)');
+  // Dark water/ground under the span (the creek paints later, so this only
+  // darkens the banks and path ends — the sprite shadow covers the span).
+  // It must sit inside the sprite shadow's footprint (rx 52 at the sprite
+  // base) or it reads as a stray floating patch beside the bridge.
+  ellipse(ctx, BRIDGE.cx, BRIDGE.cy + 15, 46, 5, 'rgba(126, 96, 60, 0.14)');
   ellipse(ctx, FOUNDATION.x + FOUNDATION.w / 2, FOUNDATION.y + FOUNDATION.h, FOUNDATION.w / 2, 8, 'rgba(126, 96, 60, 0.12)');
 
   return canvas;

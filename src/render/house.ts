@@ -641,64 +641,60 @@ export function makeStones(seed = 1): Sprite {
 /** A narrow wooden footbridge over the creek. The walkable deck is the middle
  *  band; the rails are separate colliders in the world layout. */
 export function makeBridge(): Sprite {
-  // Painted to the BRIDGE contract in world/layout.ts: deck-local origin at
-  // the deck centre. The sprite's base point (bx,by) is the deck centre, so
-  // game.ts anchors the prop at (BRIDGE.cx, BRIDGE.cy) and the drawn deck
-  // lands exactly on the colliders. Canvas: deck width + abutments, and
-  // rail-to-rail height plus the south face drop.
-  const W = 118;
-  const H = 56;
-  const ox = W / 2;
-  const oy = 25; // deck centre in sprite pixels; rows above are the north rail face
-  const canvas = createCanvas(W, H);
+  // The original footbridge sprite, unchanged in art. Its base point is the
+  // centre of the deck band (sprite y 30), so game.ts anchors the prop at
+  // (BRIDGE.cx, BRIDGE.cy) and the drawn deck, rails, and abutments land
+  // exactly on the contract in world/layout.ts. The south face below the
+  // deck (abutments, shadow) hangs under the base point.
+  const w = 118;
+  const h = 52;
+  const canvas = createCanvas(w, h);
   const ctx = context(canvas);
   const bag = new Bag(311);
-  const X = (dx: number): number => ox + dx;
-  const Y = (dy: number): number => oy + dy;
 
-  softShadow(ctx, ox, H - 2, 52, 4, 0.2);
+  softShadow(ctx, w / 2, h - 1, 52, 4, 0.2);
 
-  // Stone abutments at each bank, under the deck ends.
-  for (const dx of [-56, 48]) {
-    rect(ctx, X(dx), Y(-6), 8, 26, C.stoneDark);
-    rect(ctx, X(dx) + 1, Y(-5), 6, 24, C.stone);
-    rect(ctx, X(dx) + 1, Y(-5), 6, 2, C.stoneLight);
-    rect(ctx, X(dx) + 2, Y(3), 4, 2, C.stoneWarm);
+  // Stone abutments at each bank.
+  for (const x of [3, 108]) {
+    rect(ctx, x, 20, 8, 26, C.stoneDark);
+    rect(ctx, x + 1, 21, 6, 24, C.stone);
+    rect(ctx, x + 1, 21, 6, 2, C.stoneLight);
+    rect(ctx, x + 2, 31, 4, 2, C.stoneWarm);
   }
 
-  // Deck: the walkable band, deck-local y -12..12.
-  rect(ctx, X(-52), Y(-13), 104, 26, C.woodDarker);
-  rect(ctx, X(-51), Y(-12), 102, 24, C.wood);
-  for (let dx = -50; dx < 50; dx += 7) {
-    rect(ctx, X(dx), Y(-11), 5, 22, bag.chance(0.5) ? C.woodLight : C.wood);
-    px(ctx, X(dx) + 1, Y(-10), '#8f6a45');
-    px(ctx, X(dx) + 4, Y(9), C.woodDark);
+  // Deck: sits between the rails at sprite y 23 to 38.
+  rect(ctx, 10, 22, 98, 17, C.woodDarker);
+  rect(ctx, 11, 23, 96, 15, C.wood);
+  for (let x = 12; x < 106; x += 7) {
+    rect(ctx, x, 24, 5, 13, bag.chance(0.5) ? C.woodLight : C.wood);
+    px(ctx, x + 1, 25, '#8f6a45');
+    px(ctx, x + 4, 35, C.woodDark);
   }
-  rect(ctx, X(-51), Y(-12), 102, 1, C.woodLight);
-  rect(ctx, X(-51), Y(11), 102, 1, C.woodDarker);
+  rect(ctx, 11, 23, 96, 1, C.woodLight);
+  rect(ctx, 11, 37, 96, 1, C.woodDarker);
   // A little moss where the deck meets the banks.
-  for (const dx of [-50, 46]) {
-    px(ctx, X(dx), Y(-11), C.leaf[1]);
-    px(ctx, X(dx) + 2, Y(-9), C.leaf[2]);
-    px(ctx, X(dx) + 1, Y(10), C.leafDark);
+  for (const x of [12, 102]) {
+    px(ctx, x, 24, C.leaf[1]);
+    px(ctx, x + 2, 26, C.leaf[2]);
+    px(ctx, x + 1, 36, C.leafDark);
   }
 
-  // Rails: horizontal bands on the deck edges (north y -16..-12, south
-  // y 12..16), with posts at the corners and bays between.
-  for (const dy of [-16, 12]) {
-    rect(ctx, X(-52), Y(dy), 104, 3, C.woodDark);
-    rect(ctx, X(-51), Y(dy), 102, 1, C.woodLight);
+  // Rails and posts. The top rail is the north rail; the bottom rail is the
+  // south rail. The walkable deck is the band between them.
+  for (const y of [12, 40]) {
+    rect(ctx, 10, y, 98, 3, C.woodDark);
+    rect(ctx, 11, y, 96, 1, C.woodLight);
   }
-  for (const dx of [-50, -24, 2, 28, 50]) {
-    rect(ctx, X(dx), Y(-16), 3, 32, C.woodDark);
-    rect(ctx, X(dx) + 1, Y(-16), 1, 32, C.wood);
-    px(ctx, X(dx) + 1, Y(-16), C.woodLight);
+  for (const x of [12, 36, 60, 84, 105]) {
+    rect(ctx, x, 12, 3, 31, C.woodDark);
+    rect(ctx, x + 1, 12, 1, 31, C.wood);
+    px(ctx, x + 1, 12, C.woodLight);
   }
   // Diagonal brace at each end.
-  linePx(ctx, X(-49), Y(-14), X(-38), Y(-4), C.woodDark);
-  linePx(ctx, X(51), Y(-14), X(40), Y(-4), C.woodDark);
+  linePx(ctx, 13, 15, 24, 25, C.woodDark);
+  linePx(ctx, 105, 15, 94, 25, C.woodDark);
 
-  return { canvas, bx: ox, by: oy };
+  return { canvas, bx: w / 2, by: 30 };
 }
 
 /** The first farmhouse: a rectangle of footings and one standing chimney. */
