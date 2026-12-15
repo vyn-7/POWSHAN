@@ -656,7 +656,7 @@ export function makeBridge(): Sprite {
   const X = (dx: number): number => ox + dx;
   const Y = (dy: number): number => oy + dy;
 
-  softShadow(ctx, ox, H - 2, 52, 4, 0.2);
+  softShadow(ctx, ox, 43, 52, 4, 0.2); // flush under the south rail (rail bottom = sprite y 43)
 
   // Stone abutments at each bank, under the deck ends.
   for (const dx of [-56, 48]) {

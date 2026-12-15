@@ -56,12 +56,13 @@ export const MAILBOX = { x: 13.05 * TILE, y: 13.25 * TILE };
  *  this is the contract makeBridge() paints to and the colliders below use.
  *  Deck band: y -12..12. North rail band: y -16..-12. South rail: y 12..16.
  *  Rail colliders follow the bands; onBridge() exempts the deck band.
- *  The deck centre (37.0 tiles) is the measured average of the painted
- *  path centrelines just outside both deck ends (west y=586, east y=595),
- *  so the sprite meets the dirt lane flush at both ends. */
+ *  The deck centre (36.75 tiles) is the average of the painted lane
+ *  centrelines measured just outside both deck ends (west y=588,
+ *  east y=592), and the flanking path samples sit on it, so the sprite
+ *  meets the lane flush at both ends. */
 export const BRIDGE = {
   cx: 54.5 * TILE,
-  cy: 37.0 * TILE,
+  cy: 36.75 * TILE,
   w: 6.5 * TILE,
   h: 2.6 * TILE,
   deckTop: -12,
@@ -261,10 +262,10 @@ export const PATHS: Array<Array<[number, number]>> = [
     [47 * TILE, 26.8 * TILE],
     [46.6 * TILE, 30 * TILE],
     [48 * TILE, 33.4 * TILE],
-    [50.2 * TILE, 36.6 * TILE],
-    [51.9 * TILE, 37.0 * TILE],
-    [57.1 * TILE, 37.0 * TILE],
-    [59.2 * TILE, 37.0 * TILE],
+    [50.2 * TILE, 36.8 * TILE],
+    [51.9 * TILE, 36.75 * TILE],
+    [57.1 * TILE, 36.75 * TILE],
+    [59.2 * TILE, 36.75 * TILE],
     [63 * TILE, 36.4 * TILE],
     [66.2 * TILE, 33 * TILE],
     [67.5 * TILE, 32 * TILE],
