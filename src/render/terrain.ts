@@ -213,6 +213,39 @@ function paintPaths(ctx: Ctx, samples: PathSample[], bag: Bag): void {
   }
 }
 
+/** Is (x,y) inside the pond ellipse with the given radii? */
+function insidePondEllipse(x: number, y: number, rx: number, ry: number): boolean {
+  const dx = (x - POND.cx) / rx;
+  const dy = (y - POND.cy) / ry;
+  return dx * dx + dy * dy < 1;
+}
+
+/** Ellipse stamp that only paints pixels where keep(x, y) holds. Used at the
+ *  pond mouths: bank mud must stop at the pond's outer bank ellipse and
+ *  channel water must stop at the pond water ellipse, so neither paints a
+ *  bar across the junction. Per-pixel (not per-stamp-centre) so a stamp
+ *  straddling the shoreline still cuts the rim cleanly. */
+function clippedEllipse(
+  ctx: Ctx,
+  cx: number,
+  cy: number,
+  rx: number,
+  ry: number,
+  color: string,
+  keep: (x: number, y: number) => boolean,
+): void {
+  ctx.fillStyle = color;
+  const height = Math.max(1, Math.round(ry));
+  for (let y = -height; y <= height; y++) {
+    const t = y / (height + 0.5);
+    const span = Math.floor(rx * Math.sqrt(Math.max(0, 1 - t * t)));
+    const py = Math.round(cy + y);
+    for (let x = Math.round(cx - span); x <= Math.round(cx + span); x++) {
+      if (keep(x, py)) ctx.fillRect(x, py, 1, 1);
+    }
+  }
+}
+
 function paintPond(ctx: Ctx, bag: Bag): void {
   const { cx, cy, rx, ry } = POND;
   // muddy bank
@@ -264,6 +297,13 @@ function paintPond(ctx: Ctx, bag: Bag): void {
 }
 
 function paintStream(ctx: Ctx, bag: Bag): void {
+  // Painted after the pond. Bank stamps stop at the pond's outer bank ellipse
+  // and water stamps stop at the pond water ellipse, so the channel endsINI
+  // cleanly at the shoreline.
+  const outsideBank = (x: number, y: number): boolean =>
+    !insidePondEllipse(x, y, POND.rx + 7, POND.ry + 6);
+  const outsideWater = (x: number, y: number): boolean =>
+    !insidePondEllipse(x, y, POND.rx - 3, POND.ry - 3);
   for (let i = 0; i < STREAM.length - 1; i++) {
     const [x1, y1] = STREAM[i];
     const [x2, y2] = STREAM[i + 1];
@@ -271,7 +311,7 @@ function paintStream(ctx: Ctx, bag: Bag): void {
     const steps = Math.ceil(length / 3);
     for (let s = 0; s <= steps; s++) {
       const t = s / steps;
-      ellipse(ctx, x1 + (x2 - x1) * t, y1 + (y2 - y1) * t, 15, 12, '#8b6a48');
+      clippedEllipse(ctx, x1 + (x2 - x1) * t, y1 + (y2 - y1) * t, 15, 12, '#8b6a48', outsideBank);
     }
   }
   for (let i = 0; i < STREAM.length - 1; i++) {
@@ -283,7 +323,7 @@ function paintStream(ctx: Ctx, bag: Bag): void {
       const t = s / steps;
       const x = x1 + (x2 - x1) * t;
       const y = y1 + (y2 - y1) * t;
-      ellipse(ctx, x, y, 11, 8, C.water);
+      clippedEllipse(ctx, x, y, 11, 8, C.water, outsideWater);
       if (bag.chance(0.3)) rect(ctx, x - 3, y - 2, 4, 1, C.waterShimmer);
     }
   }
@@ -306,13 +346,24 @@ function paintStream(ctx: Ctx, bag: Bag): void {
     const [x2, y2] = STREAM[idx + 1];
     const x = x1 + (x2 - x1) * t + (bag.chance(0.5) ? 13 : -13);
     const y = y1 + (y2 - y1) * t;
+    if (insidePondEllipse(x, y, POND.rx - 3, POND.ry - 3)) continue;
     ellipse(ctx, x, y, 3, 2, C.stone);
     px(ctx, x - 1, y - 1, C.stoneLight);
   }
 }
 
 function paintCreek(ctx: Ctx, bag: Bag): void {
-  // The pond's outflow: a narrower channel than the north stream.
+  // The pond's outflow: a narrower channel than the north stream. The first
+  // stamps still sit inside the pond ellipse, where the pond's own bank ring
+  // would otherwise be repainted across the mouth as a dirt bar. Clip every
+  // stamp to the pond's outer bank ellipse (radii +7/+6, as painted in
+  // paintPond) so bank mud only lands outside the pond, and water stamps
+  // only land outside the pond water (radii -3/-3) — inside those ellipses the
+  // pond paint already covers the junction, so the water reads as one body.
+  const outsidePondBank = (x: number, y: number): boolean =>
+    !insidePondEllipse(x, y, POND.rx + 7, POND.ry + 6);
+  const outsidePondWater = (x: number, y: number): boolean =>
+    !insidePondEllipse(x, y, POND.rx - 3, POND.ry - 3);
   for (let i = 0; i < CREEK.length - 1; i++) {
     const [x1, y1] = CREEK[i];
     const [x2, y2] = CREEK[i + 1];
@@ -320,7 +371,9 @@ function paintCreek(ctx: Ctx, bag: Bag): void {
     const steps = Math.ceil(length / 3);
     for (let s = 0; s <= steps; s++) {
       const t = s / steps;
-      ellipse(ctx, x1 + (x2 - x1) * t, y1 + (y2 - y1) * t, 13, 10, '#8b6a48');
+      const x = x1 + (x2 - x1) * t;
+      const y = y1 + (y2 - y1) * t;
+      clippedEllipse(ctx, x, y, 13, 10, '#8b6a48', outsidePondBank);
     }
   }
   for (let i = 0; i < CREEK.length - 1; i++) {
@@ -332,7 +385,7 @@ function paintCreek(ctx: Ctx, bag: Bag): void {
       const t = s / steps;
       const x = x1 + (x2 - x1) * t;
       const y = y1 + (y2 - y1) * t;
-      ellipse(ctx, x, y, 9.5, 6.8, C.water);
+      clippedEllipse(ctx, x, y, 9.5, 6.8, C.water, outsidePondWater);
       if (bag.chance(0.24)) rect(ctx, x - 2, y - 1, 4, 1, C.waterShimmer);
     }
   }
@@ -344,6 +397,7 @@ function paintCreek(ctx: Ctx, bag: Bag): void {
     const [x2, y2] = CREEK[idx + 1];
     const x = x1 + (x2 - x1) * t + (bag.chance(0.5) ? 12 : -12);
     const y = y1 + (y2 - y1) * t;
+    if (insidePondEllipse(x, y, POND.rx - 3, POND.ry - 3)) continue;
     ellipse(ctx, x, y, 3, 2, C.stone);
     px(ctx, x - 1, y - 1, C.stoneLight);
   }
@@ -530,50 +584,8 @@ export function renderTerrain(): HTMLCanvasElement {
   paintFence(ctx, FENCE_SEGMENTS, { x: FENCE.gateX, y: FENCE.y + FENCE.h, w: FENCE.gateW });
 
   // ---- water ----
-  paintStream(ctx, bag);
   paintPond(ctx, bag);
-  // The pond's muddy bank ellipse is painted over the stream's mouth, which
-  // sealed the two apart behind a bar of bank. Lay a straight water channel of
-  // the stream's own width over that bar where it feeds in, so the current
-  // visibly runs into the pond instead of butting against a dam.
-  {
-    const [mx, my] = STREAM[STREAM.length - 1];
-    const cx = mx + 4; // nudge the mouth a touch right so it sits naturally in the bank
-    // Start high enough to bury the pond's outer bank ring (its top edge sits a
-    // few pixels above the stream mouth) and run down into the pond, so no bar
-    // of bank is left cutting across the current.
-    for (let i = 0; i < 26; i++) {
-      const t = i / 25;
-      const y = Math.round(my - 15 + i);
-      // gentle wobble + a flare at the mouth so it reads as a delta, not a slab
-      const wobble = ((i * 5) % 3) - 1;
-      const w = Math.round(13 + t * 6 + wobble);
-      rect(ctx, cx - w, y, w * 2, 1, C.water);
-    }
-    // a small spill of foam right at the mouth, not a ring
-    px(ctx, cx - 7, my + 8, C.waterFoam);
-    px(ctx, cx + 8, my + 9, C.waterShimmer);
-    px(ctx, cx - 2, my + 10, C.waterFoam);
-    px(ctx, cx + 3, my + 11, C.waterLight);
-  }
-  // Same treatment at the south outlet: pond bank seals the creek mouth
-  // behind a bar of bank. Cut a straight water channel over the bar so the
-  // outflow visibly leaves the pond and runs south.
-  {
-    const [ox, oy] = CREEK[0];
-    const cx = ox + 3;
-    for (let i = 0; i < 30; i++) {
-      const t = i / 29;
-      const y = Math.round(oy - 12 + i);
-      const wobble = ((i * 5) % 3) - 1;
-      const w = Math.round(10 + t * 3 + wobble);
-      rect(ctx, cx - w, y, w * 2, 1, C.water);
-    }
-    px(ctx, cx - 6, oy + 16, C.waterFoam);
-    px(ctx, cx + 7, oy + 17, C.waterShimmer);
-    px(ctx, cx - 1, oy + 18, C.waterFoam);
-    px(ctx, cx + 3, oy + 19, C.waterLight);
-  }
+  paintStream(ctx, bag);
   paintCreek(ctx, bag);
 
   // ---- the farm field's worn edge ----

@@ -51,8 +51,22 @@ export const SIGN = { x: 22 * TILE, y: 33 * TILE };
 export const SCARECROW = { x: 18.5 * TILE, y: 12.9 * TILE };
 export const MAILBOX = { x: 13.05 * TILE, y: 13.25 * TILE };
 
-/** A footbridge over the creek, east of the pond. The deck runs east-west. */
-export const BRIDGE = { cx: 54.5 * TILE, cy: 38.2 * TILE, w: 6.5 * TILE, h: 2.6 * TILE };
+/** A footbridge over the creek, east of the pond. The deck runs east-west.
+ *  One geometry in deck-local pixels (origin at the deck centre, y down):
+ *  this is the contract makeBridge() paints to and the colliders below use.
+ *  Deck band: y -12..12. North rail band: y -16..-12. South rail: y 12..16.
+ *  Rail colliders follow the bands; onBridge() exempts the deck band. */
+export const BRIDGE = {
+  cx: 54.5 * TILE,
+  cy: 38.2 * TILE,
+  w: 6.5 * TILE,
+  h: 2.6 * TILE,
+  deckTop: -12,
+  deckBottom: 12,
+  railNTop: -16,
+  railSTop: 12,
+  railOutset: 8,
+} as const;
 
 /** The far orchard on the east bank, and its bench. */
 export const ORCHARD_BENCH = { x: 67.5 * TILE, y: 32 * TILE };
@@ -294,18 +308,18 @@ export const SOLID_RECTS: Rect[] = [
   { x: STAND.x - 24, y: STAND.y - 8, w: 48, h: 24 },
   { x: BENCH.x - 22, y: BENCH.y - 9, w: 44, h: 13 },
   { x: SCARECROW.x - 7, y: SCARECROW.y - 6, w: 14, h: 8 },
-  // Footbridge rails, seated on the sprite's drawn rail bands. The deck
+  // Footbridge rails on the drawn bands (see BRIDGE above). The deck
   // between them is walkable.
   {
-    x: BRIDGE.cx - BRIDGE.w / 2 + 8,
-    y: BRIDGE.cy - 19,
-    w: BRIDGE.w - 16,
+    x: BRIDGE.cx - BRIDGE.w / 2 + BRIDGE.railOutset,
+    y: BRIDGE.cy + BRIDGE.railNTop,
+    w: BRIDGE.w - BRIDGE.railOutset * 2,
     h: 4,
   },
   {
-    x: BRIDGE.cx - BRIDGE.w / 2 + 8,
-    y: BRIDGE.cy + 10,
-    w: BRIDGE.w - 16,
+    x: BRIDGE.cx - BRIDGE.w / 2 + BRIDGE.railOutset,
+    y: BRIDGE.cy + BRIDGE.railSTop,
+    w: BRIDGE.w - BRIDGE.railOutset * 2,
     h: 4,
   },
   // The fallen farmhouse's chimney.
@@ -382,8 +396,8 @@ export function onBridge(x: number, y: number): boolean {
   return (
     x > BRIDGE.cx - BRIDGE.w / 2 &&
     x < BRIDGE.cx + BRIDGE.w / 2 &&
-    y > BRIDGE.cy - 15 &&
-    y < BRIDGE.cy + 14
+    y > BRIDGE.cy + BRIDGE.deckTop &&
+    y < BRIDGE.cy + BRIDGE.deckBottom
   );
 }
 

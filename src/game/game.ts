@@ -609,7 +609,7 @@ export class Game implements HudBridge {
     props.push(this.wellProp);
     add(makeBench(), BENCH.x, BENCH.y + 6);
     add(makeBench(), ORCHARD_BENCH.x, ORCHARD_BENCH.y + 6);
-    props.push({ sprite: makeBridge(), x: BRIDGE.cx, y: BRIDGE.cy + BRIDGE.h / 2 + 2, flip: false, sortY: BRIDGE.cy - 30 });
+    props.push({ sprite: makeBridge(), x: BRIDGE.cx, y: BRIDGE.cy, flip: false, sortY: BRIDGE.cy - 12 });
     props.push({ sprite: makeFoundation(), x: FOUNDATION.x + FOUNDATION.w / 2, y: FOUNDATION.y + FOUNDATION.h + 4, flip: false, sortY: FOUNDATION.y + FOUNDATION.h });
     add(makeSign(), SIGN.x, SIGN.y + 2);
     add(makeScarecrow(), SCARECROW.x, SCARECROW.y + 6);
