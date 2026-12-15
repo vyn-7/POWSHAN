@@ -652,11 +652,12 @@ export function renderTerrain(): HTMLCanvasElement {
   for (const point of [STAND, SIGN, ORCHARD_BENCH, ...BEEHIVES, ...LANTERNS]) {
     ellipse(ctx, point.x, point.y + 2, 18, 5, 'rgba(126, 96, 60, 0.14)');
   }
-  // Worn ground under the span. Must sit inside the sprite's baked shadow
-  // footprint (softShadow at the sprite base: centre cy+29, rx 52, ry 4) so
-  // the two read as one shadow under the bridge, not a patch floating south
-  // of it. The creek paints after this, so only banks/path ends darken here.
-  ellipse(ctx, BRIDGE.cx, BRIDGE.cy + 20, 48, 4, 'rgba(126, 96, 60, 0.14)');
+  // One shadow under the span: the sprite's baked softShadow (rx 52, rows
+  // centred cy+25) is the visible shadow; this worn ellipse only darkens
+  // the banks/path ends the sprite shadow does not reach, centred under
+  // the deck so the two read as a single shadow, not a patch south of it.
+  // The creek paints after this, so only banks/path ends darken here.
+  ellipse(ctx, BRIDGE.cx, BRIDGE.cy + 10, 48, 5, 'rgba(126, 96, 60, 0.10)');
   ellipse(ctx, FOUNDATION.x + FOUNDATION.w / 2, FOUNDATION.y + FOUNDATION.h, FOUNDATION.w / 2, 8, 'rgba(126, 96, 60, 0.12)');
 
   return canvas;
