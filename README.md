@@ -2,119 +2,110 @@
 
 # POWSHAN
 
-**A hand-pixelled farming game about seven real cats, a wild field, and a well that has forgotten how to sing.**
+**A pixel farming game for the browser.**
 
-[![Play the game](https://img.shields.io/badge/Play-powshan.vercel.app-2f7d32?style=for-the-badge&logo=vercel&logoColor=white)](https://powshan.vercel.app/)
+[![Play the game](https://img.shields.io/badge/Play-powshan.vercel.app-7c4a26?style=for-the-badge&logo=vercel&logoColor=white)](https://powshan.vercel.app/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Vite](https://img.shields.io/badge/Vite-5.4-646cff?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
 [![Tests](https://img.shields.io/badge/tests-21%20passing-brightgreen?style=for-the-badge)](tests/)
 
-**Play in your browser → [powshan.vercel.app](https://powshan.vercel.app/)** · no install, no account, works on desktop and mobile.
+**Play at [powshan.vercel.app](https://powshan.vercel.app/)**. No install and no account. Works on desktop and mobile browsers.
 
 </div>
 
 ---
 
-POWSHAN is a small farming game you play at your own pace. You move into a cottage at the edge of a meadow with two cats, **Powi** and **Sean** — the couple the valley is named after. The field is overgrown, the old well has run dry, and five more cats live out there on their own terms. Hoe the field, plant and water crops, sleep to grow them overnight, befriend the cats one by one, and carry three moonflowers to the well to wake the valley.
+Powshan is a small farming game. You move into a cottage in a valley with two cats, Powi and Sean. The field next to the cottage is overgrown and the old well has been dry for years. Five more cats live around the valley.
 
-There is no timer, no fail state, and no wrong way to spend a day.
+The game is about clearing and farming the field, meeting the cats, exploring the valley, and restoring the well. There is no fail state and no time limit. Progress saves automatically in your browser.
 
-## Why it exists
+## Features
 
-Most "cozy game" projects are a stack of downloaded art packs and a game engine. POWSHAN is the opposite: **every pixel is drawn in code**, there are **no runtime dependencies**, and the whole simulation is a few hundred lines of pure TypeScript you can read in an afternoon. It is built to be small enough to understand and complete enough to actually finish.
+- **Farming.** Till soil, plant turnips, carrots, potatoes, and moonflowers, water them, and harvest. Sell produce at the seed stand and buy more seeds. Rain waters the field for you.
+- **Seven cats.** Each cat has its own behavior: distance it keeps, whether it accepts a pat, and how often it answers a call. You learn this by watching them.
+- **A valley to explore.** The cottage, field, pond, creek, footbridge, orchard, and the foundation of an earlier farmhouse are all walkable. Benches restore energy.
+- **Letters and a journal.** Vane leaves letters in the mailbox as you make progress. Letters stay in the journal, along with task progress, cat records, and an about page.
+- **A clear ending.** Grow three moonflowers and bring them to the old well to restore its water. You can keep playing afterwards.
+- **Code-drawn art.** Terrain, buildings, characters, and icons are drawn with the Canvas 2D API at runtime. There are no image assets and no runtime dependencies.
 
-## What is in the box
-
-- **A hand-drawn valley** — terrain, cottage, cats, crops and props are all painted procedurally with the Canvas 2D API at a 480×270 internal resolution, then nearest-neighbour upscaled. No sprite sheets, no asset pipeline.
-- **Seven cats with real behaviour** — each cat has a temperament (follow distance, call response, whether it dodges a pat, how long it takes to trust you). Personality is something you observe, not a line of dialogue you read.
-- **A complete farm loop** — till, plant, water, sleep, harvest, sell, buy seed. Weather (sun, rain, cloud) changes the day, and rain waters the field for you.
-- **A goal that ends** — grow moonflowers, offer three at the old well, and the valley wakes up. A short game with a real ending, not an idle loop.
-- **Deterministic and testable** — the simulation is pure and seeded, so the farm, weather and cat logic are covered by [Vitest](tests/) tests that run in CI in seconds.
-
-## Play
-
-Open **[powshan.vercel.app](https://powshan.vercel.app/)**, name your farmer, and open the gate. Progress saves to `localStorage` automatically.
+## Controls
 
 | Action | Keyboard / mouse | Touch |
 | --- | --- | --- |
-| Walk | `WASD` / arrow keys | floating stick |
-| Run | `Shift` | — |
-| Use tool | `Space` / `F` / left click | **Use** |
-| Talk, read, shop, sleep | `E` / right click | **Talk** |
-| Call the cats | `C` | **Call** |
-| Select hotbar slot | `1`–`6` | tap slot |
-| Field notes | `J` / `Tab` | — |
-| Pause | `Esc` | — |
-| Mute | `M` | — |
+| Walk | `WASD` or arrow keys | Floating stick |
+| Run | `Shift` | None |
+| Use tool | `Space`, `F`, or left click | Use button |
+| Talk, read, shop, rest, sleep | `E` or right click | Talk button |
+| Call cats | `C` | Call button |
+| Select tool | `1` to `7` | Tap the slot |
+| Journal | `J` or `Tab` | None |
+| Pause | `Esc` | None |
+| Mute | `M` | None |
 
-Portrait phones are asked to rotate to landscape.
+On portrait phones, the game asks you to rotate to landscape.
 
-## Run it locally
+## Running locally
 
 ```bash
 git clone https://github.com/vyn-7/powshan.git
 cd powshan
 npm install
-npm run dev        # http://127.0.0.1:5173
+npm run dev
 ```
 
-| Command | What it does |
+The development server runs at `http://127.0.0.1:5173`.
+
+| Command | Description |
 | --- | --- |
-| `npm run dev` | Vite dev server with hot reload |
-| `npm test` | Run the Vitest suite (simulation, cats, save) |
-| `npm run build` | Typecheck (`tsc --noEmit`) + production bundle into `dist/` |
+| `npm run dev` | Start the Vite development server |
+| `npm test` | Run the Vitest test suite |
+| `npm run build` | Type-check and build the production bundle into `dist/` |
 | `npm run preview` | Serve the production build locally |
 
-**Requirements:** Node 18+ and npm. Nothing else — no global tooling, no native modules.
+Requirements: Node.js 18 or newer and npm. No other tools are required.
 
-## Architecture
+## Project structure
 
-The codebase is split so the simulation never touches the DOM. `Game` owns state and the update/draw loop; rendering and UI are injected, which is what makes the core testable without a browser.
+The simulation is separate from rendering and the user interface. `Game` owns the state and the update loop. Rendering functions and UI code receive state but do not own the rules.
 
 ```
 src/
-  core/      canvas helpers, input, fixed-step loop, seeded RNG, audio
-  data/      crop definitions and the seven cat profiles
-  render/    palette + every sprite and terrain painter (all procedural)
-  systems/   time, farming, quests, save/load
-  ui/        DOM HUD, journal, shop, dialogs
-  world/     world layout, collision, interaction points
-  game/      the Game class: update, draw order, player actions
-tests/       Vitest coverage for the pure simulation
-legacy-2d/   the original prototype, kept for reference
+  core/      canvas helpers, input, fixed-step loop, seeded random number generator, audio
+  data/      crops, cat profiles, letters, story pages
+  render/    palette, sprites, and terrain drawing
+  systems/   time, farming, quests, save and load
+  ui/        HUD, journal, shop, and dialogs
+  world/     world layout, collision, and interaction points
+  game/      the Game class: update, draw order, and player actions
+tests/       tests for the simulation
 ```
 
-### Design notes
+### Technical notes
 
-- **Fixed internal resolution.** The world renders at 480×270 and is scaled by an integer-ish factor, so pixel art stays crisp at any window size.
-- **Seeded generation.** Terrain and the treeline use a fixed-seed RNG (`Bag`), so the valley is identical on every visit and across machines.
-- **Pure simulation core.** Farming, weather and cat temperament are plain functions over state — no `canvas`, no `window` — which is why they can be unit-tested directly.
-- **Zero runtime dependencies.** `package.json` ships only `devDependencies`. The shipped bundle is a single HTML file plus one JS and one CSS asset.
+- **Fixed resolution.** The game renders at 480 by 270 pixels and scales up with nearest-neighbor filtering, so pixel art stays sharp.
+- **Seeded terrain.** Terrain and trees use a seeded random number generator, so the valley is the same on every load.
+- **Testable simulation.** Farming, weather, and cat behavior are plain functions with unit tests. They do not depend on the browser.
+- **No runtime dependencies.** `package.json` lists only development dependencies for TypeScript, Vite, and Vitest. The production build is one HTML file, one JavaScript file, and one CSS file.
+- **Save migration.** Older saves are upgraded on load with new fields filled in, including letters read and the potato crop.
 
-## Deploy
+## Deployment
 
-The repo is wired for Vercel. `vercel.json` builds with `npm run build` and serves `dist/`:
-
-```json
-{ "framework": "vite", "buildCommand": "npm run build", "outputDirectory": "dist", "cleanUrls": true }
-```
-
-Import the GitHub repo into Vercel and every push to `main` redeploys. Any static host works — the output of `npm run build` is self-contained.
+The project is configured for Vercel in `vercel.json`. It builds with `npm run build` and serves the `dist/` directory. Any static host can serve the build output.
 
 ## Contributing
 
-Issues and pull requests are welcome. A few ground rules:
+Issues and pull requests are welcome.
 
-- Keep the **no-runtime-dependency** rule — dev tooling is fine, shipped code is not.
-- New simulation logic goes in `systems/` as pure functions, with a test in `tests/`.
-- Sprites and terrain are drawn in code under `render/`; please don't introduce binary art assets.
-- Run `npm test` and `npm run build` before opening a PR.
+- Keep the no-runtime-dependency rule. Development tools are fine; shipped dependencies are not.
+- Put new simulation logic in `systems/` as pure functions, and add a test in `tests/`.
+- Draw sprites and terrain in code under `render/`. Do not add binary image assets.
+- Run `npm test` and `npm run build` before opening a pull request.
 
 ## License
 
-Released under the [MIT License](LICENSE). The cats are real; the valley is drawn from scratch.
+Released under the [MIT License](LICENSE).
 
 <div align="center">
-Made with care by <a href="https://github.com/vyn-7">@vyn-7</a>.
+Built by <a href="https://github.com/vyn-7">@vyn-7</a>.
 </div>

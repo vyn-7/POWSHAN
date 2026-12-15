@@ -33,9 +33,16 @@ export function itemIcon(item: ItemId): HTMLCanvasElement {
     }
     case 'turnipSeed':
     case 'carrotSeed':
+    case 'potatoSeed':
     case 'moonSeed': {
       const accent =
-        item === 'turnipSeed' ? '#9a8db6' : item === 'carrotSeed' ? '#d57a35' : '#8f9bd8';
+        item === 'turnipSeed'
+          ? '#9a8db6'
+          : item === 'carrotSeed'
+            ? '#d57a35'
+            : item === 'potatoSeed'
+              ? '#a5793f'
+              : '#8f9bd8';
       rect(ctx, 3, 4, 12, 12, C.creamDeep);
       rect(ctx, 4, 5, 10, 10, C.cream);
       rect(ctx, 5, 3, 8, 2, C.creamDeep);
@@ -86,6 +93,15 @@ export function produceIcon(id: ProduceId): HTMLCanvasElement {
     linePx(ctx, 11, 4, 11, 8, C.leaf[2]);
     px(ctx, 6, 3, C.leaf[3]);
     px(ctx, 12, 3, C.leaf[3]);
+  } else if (id === 'potato') {
+    ellipse(ctx, 9, 11, 6, 4.5, '#7d5732');
+    ellipse(ctx, 9, 10.5, 5, 3.6, '#ad8250');
+    ellipse(ctx, 7, 9.5, 2.5, 1.6, '#c8a06a');
+    px(ctx, 6, 12, '#5f4128');
+    px(ctx, 10, 8, '#5f4128');
+    px(ctx, 12, 12, '#6f4530');
+    px(ctx, 8, 11, '#8a6238');
+    px(ctx, 11, 10, '#8a6238');
   } else {
     rect(ctx, 9, 8, 1, 8, C.leaf[1]);
     ellipse(ctx, 9, 7, 5, 5, '#e8e4f6');

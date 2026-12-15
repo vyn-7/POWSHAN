@@ -35,6 +35,8 @@ export interface SaveData {
   player: { x: number; y: number };
   inventory: Record<ProduceId, number>;
   seeds: Record<CropId, number>;
+  /** Letter ids the farmer has read, newest last. */
+  lettersRead: string[];
   water: number;
   plots: Plot[];
   quests: QuestProgress;
@@ -53,8 +55,9 @@ export const defaultSave = (): SaveData => ({
   gold: 80,
   energy: 100,
   player: { x: 10.5 * 16, y: 12.4 * 16 },
-  inventory: { turnip: 0, carrot: 0, moonflower: 0 },
-  seeds: { turnip: 5, carrot: 2, moonflower: 0 },
+  inventory: { turnip: 0, carrot: 0, potato: 0, moonflower: 0 },
+  seeds: { turnip: 5, carrot: 2, potato: 0, moonflower: 0 },
+  lettersRead: [],
   water: 20,
   plots: [],
   quests: { ...emptyQuests(), cats: 2 },
@@ -79,7 +82,10 @@ const validPlot = (raw: unknown): Plot | null => {
   if (!raw || typeof raw !== 'object') return null;
   const p = raw as Partial<Plot>;
   if (typeof p.x !== 'number' || typeof p.y !== 'number') return null;
-  const crop = p.crop === 'turnip' || p.crop === 'carrot' || p.crop === 'moonflower' ? p.crop : null;
+  const crop =
+    p.crop === 'turnip' || p.crop === 'carrot' || p.crop === 'potato' || p.crop === 'moonflower'
+      ? p.crop
+      : null;
   return {
     x: Math.round(p.x),
     y: Math.round(p.y),
@@ -133,13 +139,20 @@ export function parseSave(raw: string | null): SaveData {
       inventory: {
         turnip: Math.max(0, Math.round(num(parsed.inventory?.turnip, 0))),
         carrot: Math.max(0, Math.round(num(parsed.inventory?.carrot, 0))),
+        potato: Math.max(0, Math.round(num(parsed.inventory?.potato, 0))),
         moonflower: Math.max(0, Math.round(num(parsed.inventory?.moonflower, 0))),
       },
       seeds: {
         turnip: Math.max(0, Math.round(num(parsed.seeds?.turnip, 0))),
         carrot: Math.max(0, Math.round(num(parsed.seeds?.carrot, 0))),
+        potato: Math.max(0, Math.round(num(parsed.seeds?.potato, 0))),
         moonflower: Math.max(0, Math.round(num(parsed.seeds?.moonflower, 0))),
       },
+      lettersRead: Array.isArray(parsed.lettersRead)
+        ? parsed.lettersRead.filter((id): id is string => typeof id === 'string' && id.length > 0).slice(0, 12)
+        : bool(parsed.started)
+          ? ['welcome']
+          : [],
       water: Math.max(0, Math.min(20, Math.round(num(parsed.water, 20)))),
       plots: Array.isArray(parsed.plots)
         ? parsed.plots.map(validPlot).filter((plot): plot is Plot => plot !== null).slice(0, 400)

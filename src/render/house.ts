@@ -638,6 +638,123 @@ export function makeStones(seed = 1): Sprite {
   return sprite(canvas);
 }
 
+/** A narrow wooden footbridge over the creek. The walkable deck is the middle
+ *  band; the rails are separate colliders in the world layout. */
+export function makeBridge(): Sprite {
+  const w = 96;
+  const h = 46;
+  const canvas = createCanvas(w, h);
+  const ctx = context(canvas);
+  const bag = new Bag(311);
+
+  softShadow(ctx, w / 2, h - 1, 42, 4, 0.2);
+
+  // Stone abutments at each bank.
+  for (const x of [0, 88]) {
+    rect(ctx, x, 14, 8, 24, C.stoneDark);
+    rect(ctx, x + 1, 15, 6, 22, C.stone);
+    rect(ctx, x + 1, 15, 6, 2, C.stoneLight);
+    rect(ctx, x + 2, 24, 4, 2, C.stoneWarm);
+  }
+
+  // Deck.
+  rect(ctx, 6, 16, 84, 16, C.woodDarker);
+  rect(ctx, 7, 17, 82, 14, C.wood);
+  for (let x = 8; x < 88; x += 7) {
+    rect(ctx, x, 18, 5, 12, bag.chance(0.5) ? C.woodLight : C.wood);
+    px(ctx, x + 1, 19, '#8f6a45');
+    px(ctx, x + 4, 28, C.woodDark);
+  }
+  rect(ctx, 7, 17, 82, 1, C.woodLight);
+  rect(ctx, 7, 30, 82, 1, C.woodDarker);
+  // A little moss where the deck meets the banks.
+  for (const x of [8, 83]) {
+    px(ctx, x, 18, C.leaf[1]);
+    px(ctx, x + 2, 20, C.leaf[2]);
+    px(ctx, x + 1, 29, C.leafDark);
+  }
+
+  // Rails and posts.
+  for (const y of [8, 34]) {
+    rect(ctx, 6, y, 84, 3, C.woodDark);
+    rect(ctx, 7, y, 82, 1, C.woodLight);
+  }
+  for (const x of [8, 30, 52, 74, 88]) {
+    rect(ctx, x, 8, 3, 28, C.woodDark);
+    rect(ctx, x + 1, 9, 1, 26, C.wood);
+    px(ctx, x + 1, 8, C.woodLight);
+  }
+  // Diagonal brace at each end.
+  linePx(ctx, 9, 11, 18, 20, C.woodDark);
+  linePx(ctx, 87, 11, 78, 20, C.woodDark);
+
+  return sprite(canvas);
+}
+
+/** The first farmhouse: a rectangle of footings and one standing chimney. */
+export function makeFoundation(): Sprite {
+  const w = 112;
+  const h = 66;
+  const canvas = createCanvas(w, h);
+  const ctx = context(canvas);
+  const bag = new Bag(905);
+
+  softShadow(ctx, w / 2, h - 1, 48, 5, 0.16);
+
+  // Chimney, the only tall piece left.
+  stoneBase(ctx, 84, 2, 15, 34, 12);
+  rect(ctx, 83, 0, 17, 4, C.stoneDark);
+  rect(ctx, 84, 0, 15, 2, C.stoneLight);
+  dither(ctx, 85, 5, 13, 16, '#6f8c4b', 7, 4, 0.25);
+
+  // Footings: back, sides, and a broken front wall.
+  const stoneRow = (x: number, y: number, len: number): void => {
+    for (let i = 0; i < len; i += 8) {
+      rect(ctx, x + i, y, Math.min(8, len - i), 5, bag.chance(0.5) ? C.stone : C.stoneWarm);
+      px(ctx, x + i, y, C.stoneLight);
+      px(ctx, x + i, y + 4, C.stoneDark);
+    }
+  };
+  stoneRow(8, 18, 78);
+  stoneRow(8, 22, 78);
+  rect(ctx, 6, 18, 7, 38, C.stoneDark);
+  rect(ctx, 7, 19, 5, 36, C.stone);
+  rect(ctx, 7, 19, 5, 2, C.stoneLight);
+  rect(ctx, 82, 18, 6, 30, C.stoneDark);
+  rect(ctx, 83, 19, 4, 28, C.stone);
+  rect(ctx, 83, 19, 4, 2, C.stoneLight);
+  // Front wall, mostly fallen.
+  stoneRow(12, 50, 26);
+  rect(ctx, 44, 52, 14, 4, C.stoneDark);
+  stoneRow(64, 50, 22);
+  // Collapsed corner stones.
+  for (let i = 0; i < 7; i++) {
+    const x = 8 + bag.int(0, 76);
+    const y = 34 + bag.int(0, 22);
+    ellipse(ctx, x, y, bag.float(2, 4), bag.float(1.5, 2.5), bag.chance(0.5) ? C.stone : C.stoneWarm);
+    px(ctx, x - 1, y - 1, C.stoneLight);
+  }
+  // Weeds and a sapling in the old footprint.
+  for (let i = 0; i < 12; i++) {
+    const x = 14 + bag.int(0, 68);
+    const y = 30 + bag.int(0, 20);
+    rect(ctx, x, y, 1, bag.int(2, 5), bag.chance(0.5) ? C.leaf[1] : C.leaf[2]);
+    if (bag.chance(0.4)) px(ctx, x, y - 1, C.leaf[3]);
+  }
+  linePx(ctx, 30, 47, 30, 34, C.woodDark);
+  linePx(ctx, 30, 39, 26, 34, C.leaf[2]);
+  linePx(ctx, 30, 41, 35, 35, C.leaf[1]);
+  ellipse(ctx, 26, 33, 4, 3, C.leaf[2]);
+  ellipse(ctx, 35, 35, 4, 3, C.leaf[1]);
+  // A rusted bucket by the chimney.
+  rect(ctx, 75, 46, 6, 6, '#7a4930');
+  rect(ctx, 76, 47, 4, 4, '#9b6039');
+  px(ctx, 75, 46, '#5a3424');
+  px(ctx, 80, 46, '#5a3424');
+
+  return sprite(canvas);
+}
+
 /** Painted directly into the ground pass, so the fence never floats. */
 export function paintFence(
   ctx: Ctx,

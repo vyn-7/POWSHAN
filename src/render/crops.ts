@@ -94,6 +94,29 @@ function matureMoon(ctx: Ctx, bag: Bag): void {
   if (bag.chance(0.4)) px(ctx, 14, 10, '#d9e9e0');
 }
 
+function maturePotato(ctx: Ctx, bag: Bag): void {
+  leafy(ctx, bag, 9, 4);
+  // Small white flowers on the upper stems.
+  for (const [x, y] of [
+    [5, 12],
+    [12, 10],
+    [8, 9],
+  ] as Array<[number, number]>) {
+    ellipse(ctx, x, y, 2, 1.4, '#f2efe2');
+    px(ctx, x, y, '#fffdf3');
+    px(ctx, x, y + 1, '#d5cfae');
+  }
+  // Tubers pushing up through the soil.
+  ellipse(ctx, 5, 22, 3.5, 2.4, '#8a6238');
+  ellipse(ctx, 5, 21, 3, 1.8, '#ad8250');
+  px(ctx, 4, 21, '#c8a06a');
+  ellipse(ctx, 13, 22.5, 3, 2, '#7d5732');
+  ellipse(ctx, 13, 21.6, 2.5, 1.5, '#a67a48');
+  px(ctx, 12, 21, '#c09a63');
+  px(ctx, 9, 23, '#5f4128');
+  for (let i = 0; i < 4; i++) px(ctx, bag.int(3, 15), bag.int(19, 23), '#6f4530');
+}
+
 function drawCrop(ctx: Ctx, crop: CropId, stage: number): void {
   const bag = new Bag(crop.length * 19 + stage * 7);
   if (stage === 0) {
@@ -115,6 +138,10 @@ function drawCrop(ctx: Ctx, crop: CropId, stage: number): void {
     } else if (crop === 'carrot') {
       leafy(ctx, bag, 7, 4);
       px(ctx, 9, 23, '#de7a2f');
+    } else if (crop === 'potato') {
+      leafy(ctx, bag, 7, 4);
+      px(ctx, 7, 13, '#f2efe2');
+      px(ctx, 11, 12, '#f2efe2');
     } else {
       leafy(ctx, bag, 10, 3);
       px(ctx, 9, 12, '#e7e3f6');
@@ -123,6 +150,7 @@ function drawCrop(ctx: Ctx, crop: CropId, stage: number): void {
   }
   if (crop === 'turnip') matureTurnip(ctx, bag);
   else if (crop === 'carrot') matureCarrot(ctx);
+  else if (crop === 'potato') maturePotato(ctx, bag);
   else matureMoon(ctx, bag);
 }
 

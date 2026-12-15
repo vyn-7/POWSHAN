@@ -14,9 +14,9 @@ export const C = {
   coin: '#f0c25e',
   rose: '#c96a5a',
 
-  grass: ['#7aa84e', '#72a047', '#84b258', '#6c9843', '#8dbd61'],
+  grass: ['#86ac55', '#7ba34c', '#90b85f', '#749c45', '#9ac56a'],
   grassDark: ['#5e893b', '#557d36', '#648f41'],
-  grassLight: '#9dcb6d',
+  grassLight: '#aacd77',
   grassShadow: '#4b6f31',
   grassWhite: '#c8dd8f',
 
@@ -51,7 +51,7 @@ export const C = {
   roofLight: '#c96d4c',
   roofEdge: '#d98a63',
 
-  leaf: ['#3d6b34', '#4a7d3b', '#588f44', '#699e4e', '#7dab5a'],
+  leaf: ['#47733a', '#537f41', '#628f4c', '#719f57', '#7dab5a'],
   leafDark: '#2f552a',
   leafLight: '#8fbd68',
   leafPale: '#a9cd80',

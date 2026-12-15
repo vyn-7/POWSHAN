@@ -4,7 +4,8 @@ import { clamp, damp } from '../core/rng';
 import { Input, type Dir, type InputFrame } from '../core/input';
 import { Loop } from '../core/loop';
 import { CATS, type CatId, type CatProfile } from '../data/cats';
-import { CROPS, HOTBAR, ITEMS, SEED_CROP, type CropId, type ItemId } from '../data/crops';
+import { CROPS, HOTBAR, ITEMS, PRODUCE_IDS, SEED_CROP, type CropId, type ItemId } from '../data/crops';
+import { LETTERS, nextLetter, type LetterId } from '../data/letters';
 import { catPortrait, catSprites, type CatSprites } from '../render/cats';
 import { cropSprites, drawPlot } from '../render/crops';
 import { farmerSprites, type FarmerAvatar } from '../render/farmer';
@@ -12,6 +13,7 @@ import {
   makeBarrel,
   makeBeehive,
   makeBench,
+  makeBridge,
   makeClothesline,
   makeCrate,
   makeHouse,
@@ -19,6 +21,7 @@ import {
   makeMailbox,
   makeMilkCan,
   makeScarecrow,
+  makeFoundation,
   makeSign,
   makeStand,
   makeStones,
@@ -64,14 +67,18 @@ import {
   weatherFor,
   type Weather,
 } from '../systems/time';
-import { Hud, type HudBridge, type HudView } from '../ui/hud';
+import { Hud, type HudBridge, type HudView, type JournalTab } from '../ui/hud';
 import {
   BEEHIVES,
   BENCH,
+  BRIDGE,
   CAT_SPOTS,
+  FOUNDATION,
   HOUSE,
   INTERACT,
   LANTERNS,
+  MAILBOX,
+  ORCHARD_BENCH,
   PLAYER_START,
   RUN_SPEED,
   SCARECROW,
@@ -151,54 +158,58 @@ interface Drawable {
 
 type Near =
   | { kind: 'cat'; cat: CatActor; label: string; distance: number }
-  | { kind: 'door' | 'stand' | 'well' | 'sign'; label: string; distance: number }
+  | {
+      kind: 'door' | 'stand' | 'well' | 'sign' | 'mailbox' | 'bench' | 'orchardBench' | 'foundation';
+      label: string;
+      distance: number;
+    }
   | null;
 
 const ACTION_TIME = 0.34;
 
 const PET_LINES: Record<CatId, string[]> = {
   sean: [
-    'Sean purrs before your hand even lands. Zero dignity, total trust.',
-    'A warm, heavy boy. He leans so hard you have to brace your knees.',
+    'Sean purrs before your hand lands. He leans his full weight against your leg.',
+    'He rolls onto his side and waits for you to continue.',
   ],
   powi: [
     'Powi presses her head into your palm, then pretends she did not.',
-    'One blue eye opens. She shifts half an inch closer and goes back to sleep.',
+    'One blue eye opens. She moves an inch closer and goes back to sleep.',
   ],
   uling: [
-    'Uling allows exactly one pat, then remembers he is a wild animal.',
-    'He is already three steps away, looking back to check that you saw him leave.',
+    'Uling allows one pat, then bolts for the orchard.',
+    'He is three steps away before you finish reaching. He checks that you saw.',
   ],
   adidas: [
-    'Adidas accepts a second pat. Her tail says thank you; her face says nothing.',
-    'She trots off with her tail high, thoroughly satisfied with her own mystery.',
+    'Adidas takes a second pat. Her tail says thank you. Her face says nothing.',
+    'She walks off with her tail high, satisfied with herself.',
   ],
   mingkay: [
-    'Mingkay supervises the whole interaction, then headbutts your knee.',
-    'A sunbeam cat. She finds the warmest patch and expects you to admire it too.',
+    'Mingkay headbutts your knee and goes back to supervising the yard.',
+    'She finds the warmest stone and expects you to admire it.',
   ],
   mumu: [
-    'Mumu leans in until her whiskers almost touch your hand — then pours herself sideways, out of reach.',
-    'She accepts the space beside you, not the hand. You leave it at that.',
+    'Mumu leans in until her whiskers touch your hand, then pours herself out of reach.',
+    'She takes the space beside you instead. You leave it at that.',
   ],
   dani: [
-    'Dani answers your hand with a meow before it lands — loud, delighted, entirely chill about it.',
-    'He leans into the pat, then keeps talking, a stream of unbothered meows about nothing in particular.',
+    'Dani meows through the entire pat, loud and satisfied.',
+    'He keeps talking after you stop. You are the audience.',
   ],
 };
 
 const DODGE_LINES: Partial<Record<CatId, string[]>> = {
   mumu: [
-    'Mumu slips aside like water, then settles a tail-length away. Close is the whole point; touch is not.',
-    'Not a flinch, exactly. A decision. She watches your hand from a safe little distance.',
-    'She lets you get near enough to hear the purr, then steps neatly out from under the pat.',
+    'Mumu slips aside, then settles a tail-length away. Close is the point. Touch is not.',
+    'Not a flinch. A decision. She watches your hand from a safe distance.',
+    'She lets you get near enough to hear the purr, then steps out from under the pat.',
   ],
 };
 
 const DAY_SUBS: Record<Weather, string[]> = {
-  sunny: ['Sun on the meadow.', 'The valley is warm today.', 'A good day to be outside.'],
-  rain: ['Rain on the roof. The field waters itself.', 'Soft rain, and the smell of wet soil.'],
-  cloudy: ['A grey, gentle morning.', 'Clouds over the wood. Good digging weather.'],
+  sunny: ['Clear sky. The ground is dry.', 'Sun on the field.', 'A warm day for digging.'],
+  rain: ['Rain. The field waters itself.', 'Wet soil and a full can.', 'Rain on the roof.'],
+  cloudy: ['Cloud cover. Good digging weather.', 'A grey morning.', 'Cool and still.'],
 };
 
 export class Game implements HudBridge {
@@ -232,6 +243,8 @@ export class Game implements HudBridge {
   private nudgeClock = 0;
   private callCooldown = 0;
   private calledMumu = false;
+  private mailPending: LetterId | null = null;
+  private mailReady = false;
   private cinematic = 0;
   private camera = { x: 0, y: 0 };
   private player = {
@@ -369,6 +382,7 @@ export class Game implements HudBridge {
     this.hud.closeJournal();
     this.snapCamera();
     this.hud.update(this.view());
+    this.mailReady = nextLetter(this.save) !== null;
     if (this.save.day > 1) this.hud.fadeHint();
   }
 
@@ -400,12 +414,13 @@ export class Game implements HudBridge {
     this.hintTimer = 28;
     this.callCooldown = 0;
     this.calledMumu = false;
+    this.mailReady = false;
     this.hud.hideTitle();
     this.hud.showHud();
     this.hud.closeJournal();
     this.snapCamera();
     this.hud.update(this.view());
-    this.hud.openLetter(name);
+    this.hud.openLetter(LETTERS[0], name, true);
     this.persist();
   }
 
@@ -430,18 +445,33 @@ export class Game implements HudBridge {
     this.mode = 'playing';
     this.audio.unlock();
     this.audio.click();
+    if (!this.save.lettersRead.includes('welcome')) this.save.lettersRead.push('welcome');
+    this.mailPending = null;
     this.showDayCard();
     this.persist();
     window.setTimeout(() => this.hud.fadeHint(), 9000);
   }
 
-  finaleDone(): void {
-    this.mode = 'playing';
-    this.hud.toast('The well is awake. The valley hums.');
+  /** Called when a mailbox letter is closed. The letter is only marked read
+   *  after the farmer returns to the valley, so an accidental close keeps it. */
+  mailRead(): void {
+    const id = this.mailPending;
+    if (!id) return;
+    if (!this.save.lettersRead.includes(id)) this.save.lettersRead.push(id);
+    this.mailPending = null;
+    this.audio.quest();
+    this.hud.toast('Letter filed in the field notes.');
     this.persist();
   }
 
-  openJournal(tab: 'notes' | 'cats' | 'build' = 'notes'): void {
+  finaleDone(): void {
+    this.mode = 'playing';
+    this.mailReady = true;
+    this.hud.toast('The well is running. Check the mailbox when you are ready.');
+    this.persist();
+  }
+
+  openJournal(tab: JournalTab = 'notes'): void {
     this.audio.unlock();
     if (this.save.started) this.persist();
     this.hud.openJournal(this.save, tab);
@@ -501,7 +531,7 @@ export class Game implements HudBridge {
   sellProduce(): void {
     let total = 0;
     const parts: string[] = [];
-    for (const crop of ['turnip', 'carrot'] as const) {
+    for (const crop of PRODUCE_IDS) {
       const count = this.save.inventory[crop];
       if (count <= 0) continue;
       total += count * CROPS[crop].sell;
@@ -528,6 +558,10 @@ export class Game implements HudBridge {
       this.mode = 'playing';
       this.hud.setFade(false);
       this.showDayCard();
+      if (this.mailReady) {
+        this.mailReady = false;
+        window.setTimeout(() => this.hud.toast('There is a letter in the mailbox.'), 2800);
+      }
       this.persist();
     }, 560);
   }
@@ -549,12 +583,13 @@ export class Game implements HudBridge {
     this.save.player = { x: PLAYER_START.x, y: PLAYER_START.y };
     this.buildCats();
     this.snapCamera();
+    this.mailReady = nextLetter(this.save) !== null;
   }
 
   private showDayCard(): void {
     const season = seasonFor(this.save.day);
     const subs = DAY_SUBS[this.save.weather];
-    const sub = this.save.day === 1 ? 'A good day to begin.' : subs[(this.save.day + this.save.day) % subs.length];
+    const sub = this.save.day === 1 ? 'The field is waiting.' : subs[(this.save.day + this.save.day) % subs.length];
     this.hud.showDayCard(season, `Day ${this.save.day}`, sub);
   }
 
@@ -573,11 +608,14 @@ export class Game implements HudBridge {
     this.wellProp = { sprite: makeWell(this.save.awake), x: WELL.x, y: WELL.y + 12, flip: false };
     props.push(this.wellProp);
     add(makeBench(), BENCH.x, BENCH.y + 6);
+    add(makeBench(), ORCHARD_BENCH.x, ORCHARD_BENCH.y + 6);
+    props.push({ sprite: makeBridge(), x: BRIDGE.cx, y: BRIDGE.cy + BRIDGE.h / 2 + 2, flip: false, sortY: BRIDGE.cy - 30 });
+    props.push({ sprite: makeFoundation(), x: FOUNDATION.x + FOUNDATION.w / 2, y: FOUNDATION.y + FOUNDATION.h + 4, flip: false, sortY: FOUNDATION.y + FOUNDATION.h });
     add(makeSign(), SIGN.x, SIGN.y + 2);
     add(makeScarecrow(), SCARECROW.x, SCARECROW.y + 6);
     add(makeCushion(), 28.9 * TILE, 27.2 * TILE);
     add(makeClothesline(), 7.3 * TILE, 18.9 * TILE);
-    add(makeMailbox(), 13.05 * TILE, 13.25 * TILE);
+    add(makeMailbox(), MAILBOX.x, MAILBOX.y);
     add(makeBarrel(), 11.95 * TILE, 13.5 * TILE);
     add(makeCrate(), 12.75 * TILE, 13.6 * TILE);
     add(makeMilkCan(), 38.9 * TILE, 14.55 * TILE);
@@ -711,6 +749,7 @@ export class Game implements HudBridge {
 
     this.player.action = Math.max(0, this.player.action - dt);
     this.updatePlayer(dt, frame);
+    this.checkDiscovery();
     this.near = this.findNear();
     if (frame.use) this.useTool();
     if (frame.interact) this.interact();
@@ -773,7 +812,10 @@ export class Game implements HudBridge {
   }
 
   private view(): HudView {
-    const basket = this.save.inventory.turnip + this.save.inventory.carrot + this.save.inventory.moonflower;
+    const basket = (Object.keys(this.save.inventory) as Array<keyof typeof this.save.inventory>).reduce(
+      (sum, id) => sum + this.save.inventory[id],
+      0,
+    );
     const prompt =
       this.mode === 'playing' && !this.busy && !this.hud.modalOpen && this.near ? this.near.label : null;
     return {
@@ -787,6 +829,7 @@ export class Game implements HudBridge {
       selected: this.selected,
       seeds: this.save.seeds,
       basket,
+      mail: nextLetter(this.save) !== null,
       prompt,
     };
   }
@@ -814,7 +857,7 @@ export class Game implements HudBridge {
 
   private spend(energy: number): boolean {
     if (this.save.energy < energy) {
-      this.nudge('You are worn out. Sleep at the farmhouse and start fresh.');
+      this.nudge('You are worn out. Sleep at the cottage and start fresh.');
       return false;
     }
     this.save.energy = Math.max(0, this.save.energy - energy);
@@ -849,7 +892,7 @@ export class Game implements HudBridge {
 
     if (item === 'hoe') {
       if (!insideField) {
-        this.nudge('The old field is the place for digging.');
+        this.nudge('The field is west of the gate. Dig inside the fence.');
         return;
       }
       if (plot) {
@@ -874,11 +917,11 @@ export class Game implements HudBridge {
         return;
       }
       if (this.save.water <= 0) {
-        this.nudge('The can is empty. Fill it at the pond.');
+        this.nudge('The can is empty. Fill it at the pond or the creek.');
         return;
       }
       if (plot.watered) {
-        this.nudge('This soil is already dark with water.');
+        this.nudge('That soil is already wet.');
         return;
       }
       if (!this.spend(ITEMS.can.energy)) return;
@@ -920,7 +963,7 @@ export class Game implements HudBridge {
     const crop = SEED_CROP[item];
     if (!crop) return;
     if (!plot || !plot.tilled) {
-      this.nudge('Till the soil first, then plant.');
+      this.nudge('Till the soil first.');
       return;
     }
     if (plot.crop) {
@@ -951,8 +994,15 @@ export class Game implements HudBridge {
     this.save.quests[id] = Math.min(def.goal, before + amount);
     if (this.save.quests[id] >= def.goal) {
       this.audio.quest();
-      this.hud.toast(`Field note complete — ${def.title}.`);
+      this.hud.toast(`Field note complete: ${def.title}.`);
+      this.mailReady = nextLetter(this.save) !== null;
     }
+  }
+
+  /** The far orchard is a discovery, not a task: crossing the creek is enough. */
+  private checkDiscovery(): void {
+    if (this.save.quests.orchard >= 1) return;
+    if (this.player.x > 60 * TILE && this.player.y < 35 * TILE) this.bumpQuest('orchard', 1);
   }
 
   private findNear(): Near {
@@ -984,6 +1034,32 @@ export class Game implements HudBridge {
     }
     const sign = Math.hypot(this.player.x - INTERACT.sign.x, this.player.y - INTERACT.sign.y);
     if (sign < 26) options.push({ kind: 'sign', label: 'Read the old sign', distance: sign });
+
+    const mailbox = Math.hypot(this.player.x - INTERACT.mailbox.x, this.player.y - INTERACT.mailbox.y);
+    if (mailbox < 26) {
+      options.push({
+        kind: 'mailbox',
+        label: nextLetter(this.save) ? 'Read the letter in the mailbox' : 'Check the mailbox',
+        distance: mailbox,
+      });
+    }
+    const bench = Math.hypot(this.player.x - INTERACT.bench.x, this.player.y - INTERACT.bench.y);
+    if (bench < 30) options.push({ kind: 'bench', label: 'Rest on the bench', distance: bench });
+    const orchardBench = Math.hypot(
+      this.player.x - INTERACT.orchardBench.x,
+      this.player.y - INTERACT.orchardBench.y,
+    );
+    if (orchardBench < 32) {
+      options.push({ kind: 'orchardBench', label: 'Rest on the orchard bench', distance: orchardBench });
+    }
+    const foundation = Math.hypot(
+      this.player.x - INTERACT.foundation.x,
+      this.player.y - INTERACT.foundation.y,
+    );
+    if (foundation < 38) {
+      options.push({ kind: 'foundation', label: 'Look at the old foundation', distance: foundation });
+    }
+
     options.sort((a, b) => a.distance - b.distance);
     return options[0] ?? null;
   }
@@ -1009,7 +1085,23 @@ export class Game implements HudBridge {
     if (near.kind === 'sign') {
       this.hud.say(
         'The old sign',
-        'POWSHAN. The field is west of the gate. The well is south of the seed stand.',
+        'POWSHAN. Field west of the gate. Well south of the seed stand. Footbridge east of the pond.',
+      );
+      return;
+    }
+    if (near.kind === 'mailbox') {
+      this.openMail();
+      return;
+    }
+    if (near.kind === 'bench' || near.kind === 'orchardBench') {
+      this.restAt(near.kind === 'orchardBench');
+      return;
+    }
+    if (near.kind === 'foundation') {
+      this.bumpQuest('foundation', 1);
+      this.hud.say(
+        'The old foundation',
+        'Only the chimney and a low ring of stone remain. The first farmhouse stood here before the cottage was built. Vane left it alone.',
       );
       return;
     }
@@ -1025,7 +1117,7 @@ export class Game implements HudBridge {
       if (first) this.bumpQuest('cats', 1);
       const lines = DODGE_LINES[cat.profile.id] ?? ['She steps neatly out of reach.'];
       const line = first
-        ? 'You reach out. Mumu closes the last few steps, tail up — then pours herself sideways, just out of reach. Close is good. Touch is not.'
+        ? 'Mumu walks up to you, then steps sideways just out of reach. She is fine nearby, but she does not want to be touched.'
         : lines[(state.trust + this.save.stats.pets) % lines.length];
       this.audio.meow(cat.profile.voice, 0.26);
       this.hud.say(cat.profile.name, line, catPortrait(cat.profile));
@@ -1062,6 +1154,47 @@ export class Game implements HudBridge {
     cat.timer = 4.5;
     cat.dir = this.player.x >= cat.x ? 1 : -1;
     this.persist();
+  }
+
+  private openMail(): void {
+    const letter = nextLetter(this.save);
+    if (!letter) {
+      this.hud.say(
+        'The mailbox',
+        this.save.awake
+          ? 'Empty. Vane has already written about the well.'
+          : 'Empty. Nothing yet. Vane writes when there is news.',
+      );
+      return;
+    }
+    this.mailPending = letter.id;
+    this.hud.openLetter(letter, this.save.farmer.name, false);
+    this.persist();
+  }
+
+  private restAt(orchard: boolean): void {
+    if (this.busy) return;
+    if (this.save.energy >= 96) {
+      this.hud.say(orchard ? 'The orchard bench' : 'The bench', 'You are not tired. The field can wait.');
+      return;
+    }
+    this.busy = true;
+    this.hud.hideDialogue();
+    this.hud.setFade(true);
+    this.audio.sleepChime();
+    window.setTimeout(() => {
+      this.save.minutes = Math.min(DAY_END - 1, this.save.minutes + 120);
+      this.save.energy = Math.min(100, this.save.energy + 45);
+      this.busy = false;
+      this.hud.setFade(false);
+      this.hud.say(
+        orchard ? 'The orchard bench' : 'The bench',
+        orchard
+          ? 'Two hours gone. The creek covers every other sound.'
+          : 'Two hours gone. The yard is still.',
+      );
+      this.persist();
+    }, 420);
   }
 
   private wellInteract(): void {
@@ -1395,8 +1528,8 @@ export class Game implements HudBridge {
             playMate.emoteClock = 0.8;
           }
         } else if (temperament.zoomies && Math.random() < temperament.zoomies) {
-          // The zoomies: a long, fast sprint that keeps picking fresh targets —
-          // usually another cat to pounce on — so she runs the whole time.
+          // Zoomies: a long, fast sprint that keeps picking fresh targets,
+          // usually another cat to pounce on, so she runs the whole time.
           cat.zoomClock = 4.5 + Math.random() * 3;
           cat.dodgeClock = 0;
           this.pickZoomTarget(cat);
@@ -1449,7 +1582,7 @@ export class Game implements HudBridge {
     }
   }
 
-  /** Pick a fresh sprint target for a zoomie cat — usually another cat to
+  /** Pick a fresh sprint target for a zooming cat. Usually another cat to
    *  pounce on (which often bolts and gets chased), otherwise a far point. */
   private pickZoomTarget(cat: CatActor): void {
     const mates = this.cats.filter((other) => other !== cat && other.pose !== 'sleep');

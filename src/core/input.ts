@@ -89,6 +89,7 @@ export class Input {
       case 'Digit4':
       case 'Digit5':
       case 'Digit6':
+      case 'Digit7':
         this.slot = Number(event.code.slice(5)) - 1;
         break;
     }

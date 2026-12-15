@@ -3,22 +3,22 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Powshan — a little valley</title>
+    <title>Powshan</title>
     <meta
       name="description"
-      content="A gentle, hand-pixelled farming game about coming home. Plant and water a wild field, befriend seven real cats, and wake the old well when the moonflowers bloom."
+      content="Powshan is a pixel farming game played in the browser. Grow crops, meet seven cats, explore the valley, and restore the old well."
     />
     <link rel="canonical" href="https://powshan.vercel.app/" />
-    <meta name="theme-color" content="#1b2419" />
+    <meta name="theme-color" content="#3b2a1c" />
     <meta name="color-scheme" content="dark light" />
     <meta name="author" content="vyn-7" />
 
     <!-- Open Graph -->
     <meta property="og:site_name" content="Powshan" />
-    <meta property="og:title" content="Powshan — a little valley" />
+    <meta property="og:title" content="Powshan" />
     <meta
       property="og:description"
-      content="A gentle, hand-pixelled farming game about coming home. Befriend seven cats and wake the old well."
+      content="Work an overgrown field, meet seven cats, and bring the old well back to water."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://powshan.vercel.app/" />
@@ -29,10 +29,10 @@
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Powshan — a little valley" />
+    <meta name="twitter:title" content="Powshan: a small farming game" />
     <meta
       name="twitter:description"
-      content="A gentle, hand-pixelled farming game about coming home. Befriend seven cats and wake the old well."
+      content="Work an overgrown field, meet seven cats, and bring the old well back to water."
     />
     <meta name="twitter:image" content="https://powshan.vercel.app/og.png" />
     <meta name="twitter:image:alt" content="The pixel-art Powshan valley with a cottage, field, and cats." />
@@ -48,7 +48,7 @@
         "@context": "https://schema.org",
         "@type": "VideoGame",
         "name": "Powshan",
-        "description": "A gentle, hand-pixelled farming game about coming home. Plant and water a wild field, befriend seven cats, and wake the old well.",
+        "description": "A pixel farming game played in the browser. Grow crops, meet seven cats, explore the valley, and restore the old well.",
         "url": "https://powshan.vercel.app/",
         "image": "https://powshan.vercel.app/og.png",
         "genre": ["Farming", "Simulation", "Casual"],
@@ -68,7 +68,7 @@
           width="960"
           height="540"
           role="img"
-          aria-label="A top-down pixel farm at the edge of a wood. A farmer in a straw hat stands by a small farmhouse."
+          aria-label="A top-down pixel farm at the edge of a wood. A farmer in a straw hat stands by a small cottage."
         ></canvas>
 
         <div class="stage__vignette" aria-hidden="true"></div>
@@ -79,7 +79,8 @@
             <button id="journal-btn" class="chip chip--button" type="button" aria-haspopup="dialog" aria-controls="journal">
               <span class="chip__leaf" aria-hidden="true"></span>
               <span>Field notes</span>
-              <span id="goal-count" class="chip__badge">0 / 5</span>
+              <span id="mail-dot" class="chip__mail" aria-hidden="true"></span>
+              <span id="goal-count" class="chip__badge">0 / 7</span>
             </button>
 
             <div class="status" aria-label="Date, weather and time">
@@ -154,7 +155,7 @@
         <section id="title" class="title" aria-label="Powshan title screen">
           <div class="title__shade" aria-hidden="true"></div>
           <div class="title__content">
-            <p class="title__kicker">a hand-pixelled valley</p>
+            <p class="title__kicker">Pixel farming game</p>
             <h1 class="logo">
               <span class="logo__sprig" aria-hidden="true">
                 <svg viewBox="0 0 24 28" width="100%" height="100%" shape-rendering="crispEdges">
@@ -174,15 +175,15 @@
                 </svg>
               </span>
             </h1>
-            <p class="title__sub">come home to the meadow</p>
+            <p class="title__sub">Farm the field, meet seven cats, and restore the old well.</p>
             <div class="title__actions">
-              <button id="play" class="btn btn--primary" type="button">Step into the meadow</button>
-              <button id="fresh" class="btn btn--continue is-hidden" type="button">Start a new valley</button>
-              <button id="about-title" class="btn btn--quiet" type="button">About the valley</button>
+              <button id="btn-play" class="btn btn--primary" type="button">Play</button>
+              <button id="btn-new" class="btn btn--continue is-hidden" type="button">New game</button>
+              <button id="btn-about" class="btn btn--continue" type="button">About</button>
             </div>
-            <p id="title-save" class="title__save is-hidden"></p>
+            <p id="save-summary" class="title__save is-hidden"></p>
             <p class="title__foot">
-              A small farming game about coming home to the cats.
+              Grow crops, meet the cats, and restore the well.
             </p>
           </div>
           <footer class="title__footer">
@@ -199,20 +200,22 @@
         <div class="sheet__grain" aria-hidden="true"></div>
         <header class="sheet__head">
           <div>
-            <p class="sheet__kicker">Powshan valley</p>
-            <h2 id="journal-title">Field notes</h2>
+            <p class="sheet__kicker">Journal</p>
+            <h2 id="journal-title">Notes</h2>
           </div>
-          <button class="iconbtn" data-close aria-label="Close field notes" type="button">✕</button>
+          <button class="iconbtn" data-close aria-label="Close journal" type="button">✕</button>
         </header>
         <nav class="tabs" aria-label="Field notes sections">
           <button class="tab is-active" data-tab="notes" aria-selected="true" type="button">Notes</button>
+          <button class="tab" data-tab="letters" aria-selected="false" type="button">Letters</button>
           <button class="tab" data-tab="cats" aria-selected="false" type="button">Cats</button>
           <button class="tab" data-tab="build" aria-selected="false" type="button">About</button>
         </nav>
         <div class="sheet__body">
           <section class="tabpane is-active" data-pane="notes" aria-label="Notes"></section>
+          <section class="tabpane" data-pane="letters" aria-label="Letters"></section>
           <section class="tabpane" data-pane="cats" aria-label="Cats"></section>
-          <section class="tabpane" data-pane="build" aria-label="The build"></section>
+          <section class="tabpane" data-pane="build" aria-label="About"></section>
         </div>
       </dialog>
 
@@ -220,14 +223,14 @@
         <div class="sheet__grain" aria-hidden="true"></div>
         <header class="sheet__head">
           <div>
-            <p class="sheet__kicker">the old seed stand</p>
-            <h2 id="shop-title">Seeds for the season</h2>
+            <p class="sheet__kicker">Shop</p>
+            <h2 id="shop-title">Seeds</h2>
           </div>
           <button class="iconbtn" data-close aria-label="Close seed stand" type="button">✕</button>
         </header>
         <div class="sheet__body" id="shop-body"></div>
         <footer class="sheet__foot">
-          <p class="muted">Leave your coins in the tin. Seeds go in tilled soil; water them, sleep, and they grow.</p>
+          <p class="muted">Buy seeds, then plant them in tilled soil. Water the soil and sleep to grow crops.</p>
           <span class="shop__gold">
             <canvas id="shop-coin" width="14" height="14" aria-hidden="true"></canvas>
             <b id="shop-gold">80</b>
@@ -239,16 +242,16 @@
         <div class="sheet__grain" aria-hidden="true"></div>
         <header class="sheet__head">
           <div>
-            <p class="sheet__kicker">A quiet pause</p>
-            <h2 id="pause-title">Powshan</h2>
+            <p class="sheet__kicker">Menu</p>
+            <h2 id="pause-title">Game menu</h2>
           </div>
-          <button class="iconbtn" data-close aria-label="Resume game" type="button">✕</button>
+          <button class="iconbtn" data-close aria-label="Close menu" type="button">✕</button>
         </header>
         <div class="sheet__body">
           <div class="menu">
-            <button class="btn btn--paper" data-action="journal" type="button">Field notes</button>
-            <button class="btn btn--paper" data-action="about" type="button">About the valley</button>
-            <button class="btn btn--paper" data-action="title" type="button">Save and return to title</button>
+            <button class="btn btn--primary" data-action="journal" type="button">Journal</button>
+            <button class="btn btn--paper" data-action="about" type="button">About</button>
+            <button class="btn btn--paper" data-action="title" type="button">Save and title screen</button>
           </div>
           <div class="pause__sound">
             <label for="volume">Sound</label>
@@ -256,7 +259,7 @@
             <span id="volume-value" aria-hidden="true">85</span>
           </div>
           <div class="pause__bottom">
-            <button class="textbtn" data-action="reset" type="button">Start a new valley</button>
+            <button class="textbtn" data-action="reset" type="button">New game</button>
           </div>
         </div>
       </dialog>
@@ -265,15 +268,15 @@
         <div class="sheet__grain" aria-hidden="true"></div>
         <header class="sheet__head">
           <div>
-            <p class="sheet__kicker">One moment</p>
-            <h2 id="confirm-title">Start a new valley?</h2>
+            <p class="sheet__kicker">New game</p>
+            <h2 id="confirm-title">Start a new game?</h2>
           </div>
           <button class="iconbtn" data-close aria-label="Cancel" type="button">✕</button>
         </header>
         <div class="sheet__body">
-          <p id="confirm-text" class="lede">This will replace the valley you are keeping now.</p>
+          <p id="confirm-text" class="lede">This will replace your current save file. This cannot be undone.</p>
           <div class="confirm__actions">
-            <button id="confirm-yes" class="btn btn--primary btn--inline" type="button">Start fresh</button>
+            <button id="confirm-yes" class="btn btn--primary btn--inline" type="button">Start new game</button>
           </div>
         </div>
       </dialog>
@@ -282,13 +285,13 @@
         <div class="sheet__grain" aria-hidden="true"></div>
         <header class="sheet__head">
           <div>
-            <p class="sheet__kicker">The day is done</p>
+            <p class="sheet__kicker">Sleep</p>
             <h2 id="sleep-title">Sleep until morning?</h2>
           </div>
           <button class="iconbtn" data-close aria-label="Not yet" type="button">✕</button>
         </header>
         <div class="sheet__body">
-          <p class="lede" id="sleep-text">The crops grow while you sleep. Watered soil makes all the difference.</p>
+          <p class="lede" id="sleep-text">Watered crops grow overnight. Rain waters the field automatically.</p>
           <p class="forecast"><span>Tomorrow</span><b id="sleep-forecast">Sunny</b></p>
           <div class="confirm__actions">
             <button id="sleep-yes" class="btn btn--primary btn--inline" type="button">Sleep</button>
@@ -298,11 +301,9 @@
 
       <dialog id="intro" class="intro" aria-labelledby="intro-title">
         <div class="intro__grain" aria-hidden="true"></div>
-        <p class="intro__kicker">moving day</p>
+        <p class="intro__kicker">Moving day</p>
         <h2 id="intro-title">Who is moving in?</h2>
-        <p class="intro__lede">
-          A wild field, a cottage with a red roof, and two cats who have slept the whole way here.
-        </p>
+        <p class="intro__lede">You are moving into a cottage with a red roof and a field to clear. Two cats came with you. Five more live in the valley.</p>
         <label class="intro__label" for="farmer-name">Your name</label>
         <input
           id="farmer-name"
@@ -324,7 +325,7 @@
             <span>Girl</span>
           </button>
         </div>
-        <button id="intro-begin" class="btn btn--primary" type="button">Open the gate</button>
+        <button id="intro-begin" class="btn btn--primary" type="button">Continue</button>
       </dialog>
 
       <dialog id="cutscene" class="cutscene" aria-labelledby="cutscene-title">
@@ -339,7 +340,7 @@
           <footer class="cutscene__foot">
             <span id="cutscene-count" class="cutscene__count"></span>
             <div class="cutscene__actions">
-              <button id="cutscene-skip" class="textbtn" type="button">Skip the story</button>
+              <button id="cutscene-skip" class="textbtn" type="button">Skip</button>
               <button id="cutscene-next" class="btn btn--primary btn--inline" type="button">Continue</button>
             </div>
           </footer>
@@ -350,56 +351,46 @@
         <div class="letter__seal" aria-hidden="true">
           <span></span>
         </div>
-        <p class="letter__kicker">found on the kitchen table</p>
+        <p class="letter__kicker" id="letter-kicker">Letter</p>
         <h2 id="letter-title">Dear you,</h2>
-        <div class="letter__body">
-          <p>
-            So you are the one who took the cottage. Good. I kept this valley for years and loved it, but it is
-            yours now — the field is a little wild and the old well has run dry, and the cats have been waiting for
-            someone with softer hands than mine.
-          </p>
-          <p>
-            Settle in with your two. Plant something, wander, and the rest of the cats will find you in their own
-            time. When the moonflowers bloom, bring three to the old well — you will know what to do.
-          </p>
-        </div>
-        <p class="letter__sign">— Vane, who kept it before you</p>
-        <button id="letter-begin" class="btn btn--primary" type="button">Open the gate</button>
+        <div class="letter__body" id="letter-body"></div>
+        <p class="letter__sign" id="letter-sign">Vane</p>
+        <button id="letter-begin" class="btn btn--primary" type="button">Start playing</button>
       </dialog>
 
       <dialog id="tutorial" class="sheet sheet--small" aria-labelledby="tutorial-title">
         <div class="sheet__grain" aria-hidden="true"></div>
         <header class="sheet__head">
           <div>
-            <p class="sheet__kicker">a quick note before you wander</p>
-            <h2 id="tutorial-title">How to keep the valley</h2>
+            <p class="sheet__kicker">Getting started</p>
+            <h2 id="tutorial-title">How to play</h2>
           </div>
         </header>
         <div class="sheet__body">
-          <p class="lede">A few things worth knowing before the gate closes behind you.</p>
+          <p class="lede">The controls and the main goal. Everything else can be found by exploring.</p>
           <div class="tutorial">
             <section>
               <h3>Controls</h3>
               <ul>
-                <li><b>Move</b><span>WASD or the arrow keys</span></li>
-                <li><b>Use tool</b><span>Space or F — till, water, harvest</span></li>
-                <li><b>Interact</b><span>E — talk, open, pick up</span></li>
+                <li><b>Move</b><span>WASD or arrow keys</span></li>
+                <li><b>Use tool</b><span>Space or F</span></li>
+                <li><b>Interact</b><span>E</span></li>
                 <li><b>Call the cats</b><span>C</span></li>
-                <li><b>Journal</b><span>J or Tab — quests and notes</span></li>
-                <li><b>Pause / Mute</b><span>Esc / M</span></li>
+                <li><b>Field notes</b><span>J or Tab</span></li>
+                <li><b>Pause / mute</b><span>Esc / M</span></li>
               </ul>
             </section>
             <section>
               <h3>Objectives</h3>
               <ul>
-                <li>Tend the old field — till, plant, and water it.</li>
-                <li>Befriend the cats; they warm to a quiet hand.</li>
-                <li>When the moonflowers bloom, bring three to the old well.</li>
+                <li>Till the field inside the fence, plant seeds, and water them.</li>
+                <li>Find the cats. Some need more patience than others.</li>
+                <li>Grow three moonflowers and bring them to the old well.</li>
               </ul>
             </section>
           </div>
           <div class="confirm__actions">
-            <button id="tutorial-begin" class="btn btn--primary btn--inline" type="button">Step into the meadow</button>
+            <button id="tutorial-begin" class="btn btn--primary btn--inline" type="button">Start the day</button>
           </div>
         </div>
       </dialog>
@@ -408,24 +399,24 @@
         <div class="sheet__grain" aria-hidden="true"></div>
         <header class="sheet__head">
           <div>
-            <p class="sheet__kicker">Spring, and the water is running</p>
-            <h2 id="finale-title">The valley is awake.</h2>
+            <p class="sheet__kicker">Well restored</p>
+            <h2 id="finale-title">The well has water again</h2>
           </div>
         </header>
         <div class="sheet__body">
           <p class="lede" id="finale-text">
-            The old well fills. Lanterns catch. Out in the wood, seven cats look up at once.
+            The old well has water again. You can keep farming and exploring the valley.
           </p>
           <div class="stats" id="finale-stats"></div>
           <div class="confirm__actions">
-            <button id="finale-close" class="btn btn--primary btn--inline" type="button">Keep wandering</button>
+            <button id="finale-close" class="btn btn--primary btn--inline" type="button">Continue playing</button>
           </div>
         </div>
       </dialog>
 
       <div id="rotate" class="rotate" aria-hidden="true">
         <div class="rotate__icon">↻</div>
-        <p>Turn your phone sideways to walk the valley.</p>
+        <p>Rotate your phone to landscape to play.</p>
       </div>
 
       <div id="boot" class="boot" aria-hidden="true">
@@ -434,7 +425,7 @@
       </div>
 
       <noscript>
-        <p class="noscript">Powshan needs JavaScript to draw the valley.</p>
+        <p class="noscript">Powshan needs JavaScript to run.</p>
       </noscript>
     </div>
 

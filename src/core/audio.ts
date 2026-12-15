@@ -28,7 +28,8 @@ export class AudioSystem {
   constructor() {
     try {
       this.muted = window.localStorage.getItem('powshan.sound') === 'off';
-      const stored = Number(window.localStorage.getItem('powshan.volume'));
+      const storedRaw = window.localStorage.getItem('powshan.volume');
+      const stored = storedRaw === null ? NaN : Number(storedRaw);
       if (Number.isFinite(stored) && stored >= 0 && stored <= 1) this.volume = stored;
     } catch {
       this.muted = false;

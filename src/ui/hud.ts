@@ -1,5 +1,6 @@
-import { CROPS, HOTBAR, ITEMS, type CropId, type ItemId } from '../data/crops';
+import { CROPS, HOTBAR, ITEMS, PRODUCE_IDS, type CropId, type ItemId } from '../data/crops';
 import { CATS } from '../data/cats';
+import { LETTERS, readLetterCount, type Letter } from '../data/letters';
 import { STORY_PAGES } from '../data/story';
 import { coinDataUrl, coinIcon, itemIcon, leafSprite, weatherIcon } from '../render/icons';
 import { catPortrait } from '../render/cats';
@@ -10,12 +11,14 @@ import type { SaveData, SaveSummary } from '../systems/save';
 import type { Weather } from '../systems/time';
 import { clockLabel, seasonFor } from '../systems/time';
 
+export type JournalTab = 'notes' | 'letters' | 'cats' | 'build';
+
 export interface HudBridge {
   start(): void;
   beginValley(name: string, avatar: FarmerAvatar): void;
   cutsceneDone(): void;
   resume(): void;
-  openJournal(tab?: 'notes' | 'cats' | 'build'): void;
+  openJournal(tab?: JournalTab): void;
   selectSlot(index: number): void;
   toggleMute(): boolean;
   setVolume(volume: number): void;
@@ -25,6 +28,7 @@ export interface HudBridge {
   newValley(): void;
   returnToTitle(): void;
   letterDone(): void;
+  mailRead(): void;
   finaleDone(): void;
 }
 
@@ -39,6 +43,7 @@ export interface HudView {
   selected: number;
   seeds: Record<CropId, number>;
   basket: number;
+  mail: boolean;
   prompt: string | null;
 }
 
@@ -51,12 +56,14 @@ const must = <T extends HTMLElement>(id: string): T => {
 const SEED_ITEM: Record<CropId, ItemId> = {
   turnip: 'turnipSeed',
   carrot: 'carrotSeed',
+  potato: 'potatoSeed',
   moonflower: 'moonSeed',
 };
 
 const SEED_LABEL: Record<CropId, string> = {
   turnip: 'Turnip',
   carrot: 'Carrot',
+  potato: 'Potato',
   moonflower: 'Moonflower',
 };
 
@@ -80,9 +87,9 @@ export class Hud {
   private bridge: HudBridge | null = null;
   private readonly title = must<HTMLElement>('title');
   private readonly hud = must<HTMLElement>('hud');
-  private readonly titleSave = must<HTMLElement>('title-save');
-  private readonly play = must<HTMLButtonElement>('play');
-  private readonly fresh = must<HTMLButtonElement>('fresh');
+  private readonly titleSave = must<HTMLElement>('save-summary');
+  private readonly play = must<HTMLButtonElement>('btn-play');
+  private readonly fresh = must<HTMLButtonElement>('btn-new');
   private readonly journal = must<HTMLDialogElement>('journal');
   private readonly shop = must<HTMLDialogElement>('shop');
   private readonly pause = must<HTMLDialogElement>('pause');
@@ -98,6 +105,13 @@ export class Hud {
   private readonly cutsceneNext = must<HTMLButtonElement>('cutscene-next');
   private storyIndex = 0;
   private readonly letter = must<HTMLDialogElement>('letter');
+  private readonly letterKicker = must<HTMLElement>('letter-kicker');
+  private readonly letterTitle = must<HTMLElement>('letter-title');
+  private readonly letterBody = must<HTMLElement>('letter-body');
+  private readonly letterSign = must<HTMLElement>('letter-sign');
+  private readonly letterBegin = must<HTMLButtonElement>('letter-begin');
+  private letterMode: 'intro' | 'mail' = 'intro';
+  private readonly mailDot = must<HTMLElement>('mail-dot');
   private readonly tutorial = must<HTMLDialogElement>('tutorial');
   /** Show the controls/objectives card once, after a brand-new valley's letter. */
   private tutorialPending = false;
@@ -121,6 +135,7 @@ export class Hud {
   private readonly goldLabel = must<HTMLElement>('gold-count');
   private readonly waterLabel = must<HTMLElement>('water-count');
   private readonly goalCount = must<HTMLElement>('goal-count');
+  private readonly journalChip = must<HTMLElement>('journal-btn');
   private readonly hint = must<HTMLElement>('hint');
   private readonly hotbar = must<HTMLElement>('hotbar');
   private readonly journalButton = must<HTMLButtonElement>('journal-btn');
@@ -308,7 +323,7 @@ export class Hud {
       this.open(this.confirm);
     });
     this.journalButton.addEventListener('click', () => this.bridge?.openJournal());
-    must<HTMLButtonElement>('about-title').addEventListener('click', () => this.bridge?.openJournal('build'));
+    must<HTMLButtonElement>('btn-about').addEventListener('click', () => this.bridge?.openJournal('build'));
 
     for (const tab of this.tabs) {
       tab.addEventListener('click', () => this.selectTab(tab.dataset.tab ?? 'notes'));
@@ -367,14 +382,20 @@ export class Hud {
       this.bridge?.setVolume(pct / 100);
     });
 
-    must<HTMLButtonElement>('letter-begin').addEventListener('click', () => {
+    this.letterBegin.addEventListener('click', () => {
+      const mode = this.letterMode;
       this.letter.close();
-      if (this.tutorialPending) {
-        this.tutorialPending = false;
-        this.open(this.tutorial);
-      } else {
-        this.bridge?.letterDone();
+      if (mode === 'intro') {
+        if (this.tutorialPending) {
+          this.tutorialPending = false;
+          this.open(this.tutorial);
+        } else {
+          this.bridge?.letterDone();
+        }
+        return;
       }
+      this.letterMode = 'intro';
+      this.bridge?.mailRead();
     });
 
     must<HTMLButtonElement>('tutorial-begin').addEventListener('click', () => {
@@ -423,9 +444,8 @@ export class Hud {
   showTitle(hasSave: boolean, _summary: SaveSummary | null): void {
     this.title.classList.remove('is-hidden');
     this.hud.classList.add('is-hidden');
-    this.play.textContent = hasSave ? 'Continue in the valley' : 'Step into the meadow';
+    this.play.textContent = hasSave ? 'Continue' : 'Play';
     this.setFreshVisible(hasSave);
-    // No save summary line on the title — keep it out of the way.
     this.titleSave.textContent = '';
     this.titleSave.classList.add('is-hidden');
   }
@@ -474,6 +494,8 @@ export class Hud {
     this.waterLabel.textContent = String(view.water);
     const done = completedCount(view.quests);
     this.goalCount.textContent = `${done} / ${QUESTS.length}`;
+    this.mailDot.classList.toggle('is-on', view.mail);
+    this.journalChip.classList.toggle('has-mail', view.mail);
     this.setPrompt(view.prompt);
 
     if (this.lastWeather !== view.weather) {
@@ -491,6 +513,7 @@ export class Hud {
       if (!count) continue;
       if (item === 'turnipSeed') count.textContent = String(view.seeds.turnip);
       else if (item === 'carrotSeed') count.textContent = String(view.seeds.carrot);
+      else if (item === 'potatoSeed') count.textContent = String(view.seeds.potato);
       else if (item === 'moonSeed') count.textContent = String(view.seeds.moonflower);
       else if (item === 'hand') count.textContent = view.basket > 0 ? String(view.basket) : '';
       else count.textContent = '';
@@ -498,6 +521,7 @@ export class Hud {
         'is-empty',
         (item === 'turnipSeed' && view.seeds.turnip === 0) ||
           (item === 'carrotSeed' && view.seeds.carrot === 0) ||
+          (item === 'potatoSeed' && view.seeds.potato === 0) ||
           (item === 'moonSeed' && view.seeds.moonflower === 0),
       );
     }
@@ -528,6 +552,7 @@ export class Hud {
     this.dialogueText.textContent = text;
     this.dialoguePortrait.replaceChildren();
     if (portrait) this.dialoguePortrait.append(portrait);
+    this.dialogue.classList.toggle('is-bare', !portrait);
     this.dialogue.classList.remove('is-hidden');
     window.clearTimeout(this.dialogueTimer);
     this.dialogueTimer = window.setTimeout(() => this.hideDialogue(), 7000);
@@ -573,6 +598,8 @@ export class Hud {
   }
 
   private open(dialog: HTMLDialogElement): void {
+    this.setPrompt(null);
+    this.hideDialogue();
     if (!dialog.open) dialog.showModal();
   }
 
@@ -587,9 +614,10 @@ export class Hud {
     }
   }
 
-  openJournal(save: SaveData, tab: 'notes' | 'cats' | 'build' = 'notes'): void {
+  openJournal(save: SaveData, tab: JournalTab = 'notes'): void {
     this.closeAll();
     this.renderNotes(save);
+    this.renderLetters(save);
     this.renderCats(save);
     this.renderBuild();
     this.selectTab(tab);
@@ -615,10 +643,13 @@ export class Hud {
         </li>`;
     }).join('');
 
-    const basket = save.inventory.turnip + save.inventory.carrot + save.inventory.moonflower;
+    const basket = (Object.keys(save.inventory) as Array<keyof typeof save.inventory>).reduce(
+      (sum, id) => sum + save.inventory[id],
+      0,
+    );
     pane.innerHTML = `
       <div class="notes__intro">
-        <p><b>${escapeHtml(save.farmer.name)}</b> · ${next ? `up next: ${next.title.toLowerCase()}.` : 'every note is complete. The valley is yours.'}</p>
+        <p><b>${escapeHtml(save.farmer.name)}</b> · ${next ? `Next: ${next.title.toLowerCase()}.` : 'All tasks complete.'}</p>
         <span class="notes__count">${done} / ${QUESTS.length}</span>
       </div>
       <ul class="goals">${rows}</ul>
@@ -627,7 +658,39 @@ export class Hud {
         <div class="stat"><span class="stat__value">${save.stats.pets}</span><span class="stat__label">Pats given</span></div>
         <div class="stat"><span class="stat__value">${basket}</span><span class="stat__label">In the basket</span></div>
       </div>
-      <p class="build__note">Watered soil grows overnight. Rain does the watering for you. Sleep at the farmhouse door.</p>
+      <p class="build__note">Watered soil grows crops overnight. Rain waters the field automatically. Sleep at the cottage door.</p>
+    `;
+  }
+
+  private renderLetters(save: SaveData): void {
+    const pane = this.panes.find((item) => item.dataset.pane === 'letters');
+    if (!pane) return;
+    const read = LETTERS.filter((letter) => save.lettersRead.includes(letter.id));
+    if (read.length === 0) {
+      pane.innerHTML = `
+        <div class="letters__empty">
+          <p>No letters yet.</p>
+          <p class="muted">New letters arrive in the mailbox by the cottage.</p>
+        </div>`;
+      return;
+    }
+    const cards = read
+      .map(
+        (letter) => `
+        <article class="lettercard">
+          <p class="lettercard__kicker">${escapeHtml(letter.kicker)}</p>
+          <h3 class="lettercard__title">${escapeHtml(letter.title)}</h3>
+          ${letter.body.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join('')}
+          <p class="lettercard__sign">${escapeHtml(letter.sign)}</p>
+        </article>`,
+      )
+      .join('');
+    pane.innerHTML = `
+      <div class="notes__intro">
+        <p>Letters from Vane, kept in the order they arrived.</p>
+        <span class="notes__count">${readLetterCount(save)} / ${LETTERS.length}</span>
+      </div>
+      <div class="letterlist">${cards}</div>
     `;
   }
 
@@ -648,12 +711,12 @@ export class Hud {
       const trust = Math.min(5, state.trust);
       body.innerHTML = `
         <h3 class="catcard__name">${cat.name}</h3>
-        <p class="catcard__note">${state.met ? cat.line : `${cat.note}. Not met yet — look for ${cat.pronoun === 'he' ? 'him' : 'her'} around the valley.`}</p>
+        <p class="catcard__note">${state.met ? cat.line : `${cat.note}. Not met yet. Look for ${cat.pronoun === 'he' ? 'him' : 'her'} around the valley.`}</p>
         <div class="hearts" aria-label="${trust} of 5 hearts">${Array.from({ length: 5 }, (_, index) => `<span class="${index < trust ? 'is-full' : ''}"></span>`).join('')}</div>
       `;
       const badge = document.createElement('span');
       badge.className = 'catcard__badge';
-      badge.textContent = state.met ? 'met' : 'somewhere';
+      badge.textContent = state.met ? 'met' : 'unmet';
       card.append(portrait, body, badge);
       list.append(card);
     }
@@ -664,18 +727,19 @@ export class Hud {
     if (!pane) return;
     pane.innerHTML = `
       <div class="build">
-        <p class="build__lead">Powshan is a small valley game about coming home: a wild field, a dry well, and the cats who have been waiting for someone with softer hands.</p>
+        <p class="build__lead">Powshan is a farming game set in one valley. There is a field to farm, seven cats to meet, and a well that has been dry for years.</p>
         <h3>What to do</h3>
         <ul>
-          <li><b>Keep the field.</b> Hoe the fenced paddock, plant seeds from the stand, and water them. Sleep at the cottage door and the valley grows overnight. Rain does the watering for you.</li>
-          <li><b>Meet the cats.</b> Sean and Powi came with you. Five more live out here. Walk close to say hello, or press <b>C</b> to call. Mumu will come running — but she does not want to be touched.</li>
-          <li><b>Wake the well.</b> Grow moonflowers and offer three blooms at the old well. The valley has been quiet for a long time.</li>
+          <li><b>Farm.</b> Till the fenced field, plant seeds from the shop, and water them. Sleep at the cottage and the crops grow overnight. Rain waters the field automatically.</li>
+          <li><b>Explore.</b> A creek runs south from the pond. Cross the footbridge to the old orchard, or take the south path to the foundation of the first farmhouse.</li>
+          <li><b>Meet the cats.</b> Sean and Powi came with you. Five more live in the valley. Walk up to them, or press <b>C</b> to call. Mumu will come close but does not want to be touched.</li>
+          <li><b>Restore the well.</b> Grow three moonflowers and bring them to the old well.</li>
         </ul>
         <h3>The cats</h3>
-        <p>Sean leans on you. Powi warms up if you sit still. Uling keeps his distance. Adidas decides when a pat is allowed. Mingkay follows for a while, then finds a sunbeam. Mumu comes close, then slips out from under your hand.</p>
+        <p>Sean follows you closely. Powi mostly sleeps. Uling keeps his distance. Adidas decides when a pat is over. Mingkay follows for a while, then sits in the sun. Mumu wants company but not to be touched. Dani meows often.</p>
         <h3>The valley</h3>
-        <p>A cottage, an overgrown field, a pond, a stream, an old oak and a seed stand run on trust. There is no timer and no wrong way to keep a day.</p>
-        <p class="build__note">The cats are real; the valley is drawn by hand.</p>
+        <p>The cottage, the field, the pond, the creek, the orchard, and the old foundation are all walkable. Benches restore energy and take two hours. Vane's letters arrive in the mailbox.</p>
+        <p class="build__note">All graphics are drawn with code. There are no image files.</p>
       </div>
     `;
   }
@@ -716,20 +780,20 @@ export class Hud {
       })
       .join('');
 
-    const basket = (['turnip', 'carrot'] as const)
+    const basket = PRODUCE_IDS
       .map((id) => ({ id, count: save.inventory[id], value: CROPS[id].sell }))
       .filter((entry) => entry.count > 0);
     const total = basket.reduce((sum, entry) => sum + entry.count * entry.value, 0);
     const basketText =
       basket.length === 0
         ? 'Your basket is empty. Ripen something and bring it back.'
-        : basket.map((entry) => `${entry.count} ${entry.id}${entry.count === 1 ? '' : 's'}`).join(', ');
+        : basket.map((entry) => `${entry.count} ${CROPS[entry.id].name.toLowerCase()}${entry.count === 1 ? '' : 's'}`).join(', ');
     const moons = save.inventory.moonflower;
 
     this.shopBody.innerHTML = `
       <div class="seedlist">${rows}</div>
       <div class="sell">
-        <p class="sell__text">${basketText}<br /><span class="muted">${moons > 0 ? `${moons} moonflower${moons === 1 ? '' : 's'} saved for the well.` : 'Moonflowers are not for sale.'}</span></p>
+        <p class="sell__text">${basketText}<br /><span class="muted">${moons > 0 ? `${moons} moonflower${moons === 1 ? '' : 's'} kept for the well.` : 'Moonflowers stay out of the market.'}</span></p>
         <button class="btn" type="button" data-sell ${total > 0 ? '' : 'disabled'}>Sell for ${total}<img class="coin-inline" src="${coinDataUrl()}" alt="gold" /></button>
       </div>
     `;
@@ -754,11 +818,22 @@ export class Hud {
     this.open(this.sleepDialog);
   }
 
-  openLetter(name: string): void {
+  openLetter(letter: Letter, name: string, intro: boolean): void {
     this.closeAll();
-    const title = document.getElementById('letter-title');
-    if (title) title.textContent = `Dear ${name},`;
+    this.letterMode = intro ? 'intro' : 'mail';
+    this.letterKicker.textContent = letter.kicker;
+    this.letterTitle.textContent = intro ? `Dear ${name},` : letter.title;
+    this.letterBody.replaceChildren(
+      ...letter.body.map((paragraph) => {
+        const node = document.createElement('p');
+        node.textContent = paragraph;
+        return node;
+      }),
+    );
+    this.letterSign.textContent = letter.sign;
+    this.letterBegin.textContent = intro ? 'Open the gate' : 'Put the letter away';
     this.open(this.letter);
+    this.letterBegin.focus();
   }
 
   openFinale(save: SaveData): void {
@@ -766,7 +841,7 @@ export class Hud {
     this.finaleStats.innerHTML = `
       <div class="stat"><span class="stat__value">${save.day}</span><span class="stat__label">Days kept</span></div>
       <div class="stat"><span class="stat__value">${save.stats.harvests}</span><span class="stat__label">Harvests</span></div>
-      <div class="stat"><span class="stat__value">${save.stats.pets}</span><span class="stat__label">Cat pats</span></div>
+      <div class="stat"><span class="stat__value">${save.stats.pets}</span><span class="stat__label">Pats given</span></div>
     `;
     this.open(this.finale);
   }

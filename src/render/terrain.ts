@@ -5,11 +5,15 @@ import { paintFence } from './house';
 import { paintClover, paintDaisy, paintFlower, paintTuft } from './nature';
 import {
   BEEHIVES,
+  BRIDGE,
+  CREEK,
   FIELD,
+  FOUNDATION,
   FENCE,
   FENCE_SEGMENTS,
   HOUSE,
   LANTERNS,
+  ORCHARD_BENCH,
   PATHS,
   POND,
   SIGN,
@@ -307,6 +311,44 @@ function paintStream(ctx: Ctx, bag: Bag): void {
   }
 }
 
+function paintCreek(ctx: Ctx, bag: Bag): void {
+  // The pond's outflow: a narrower channel than the north stream.
+  for (let i = 0; i < CREEK.length - 1; i++) {
+    const [x1, y1] = CREEK[i];
+    const [x2, y2] = CREEK[i + 1];
+    const length = Math.hypot(x2 - x1, y2 - y1);
+    const steps = Math.ceil(length / 3);
+    for (let s = 0; s <= steps; s++) {
+      const t = s / steps;
+      ellipse(ctx, x1 + (x2 - x1) * t, y1 + (y2 - y1) * t, 13, 10, '#8b6a48');
+    }
+  }
+  for (let i = 0; i < CREEK.length - 1; i++) {
+    const [x1, y1] = CREEK[i];
+    const [x2, y2] = CREEK[i + 1];
+    const length = Math.hypot(x2 - x1, y2 - y1);
+    const steps = Math.ceil(length / 3);
+    for (let s = 0; s <= steps; s++) {
+      const t = s / steps;
+      const x = x1 + (x2 - x1) * t;
+      const y = y1 + (y2 - y1) * t;
+      ellipse(ctx, x, y, 9.5, 6.8, C.water);
+      if (bag.chance(0.24)) rect(ctx, x - 2, y - 1, 4, 1, C.waterShimmer);
+    }
+  }
+  // Stones along the bank.
+  for (let i = 0; i < 16; i++) {
+    const t = bag.float(0.05, 0.95);
+    const idx = bag.int(0, CREEK.length - 2);
+    const [x1, y1] = CREEK[idx];
+    const [x2, y2] = CREEK[idx + 1];
+    const x = x1 + (x2 - x1) * t + (bag.chance(0.5) ? 12 : -12);
+    const y = y1 + (y2 - y1) * t;
+    ellipse(ctx, x, y, 3, 2, C.stone);
+    px(ctx, x - 1, y - 1, C.stoneLight);
+  }
+}
+
 function paintWellClearing(ctx: Ctx, bag: Bag): void {
   for (let i = 0; i < 18; i++) {
     const a = bag.float(0, Math.PI * 2);
@@ -337,6 +379,46 @@ function paintMeadow(ctx: Ctx, bag: Bag): void {
     const x = bag.float(6.5 * 16, 30 * 16);
     const y = bag.float(20 * 16, 40 * 16);
     paintTuft(ctx, x, y, bag, 1.1);
+  }
+}
+
+function paintLowerMeadow(ctx: Ctx, bag: Bag): void {
+  // A looser, wetter meadow below the field: flowers, reeds, and the path south.
+  for (let i = 0; i < 150; i++) {
+    const x = bag.float(6.5 * 16, 38 * 16);
+    const y = bag.float(39 * 16, 52 * 16);
+    if (nearAnyPath(x, y, 20)) continue;
+    if (x > FOUNDATION.x - 12 && x < FOUNDATION.x + FOUNDATION.w + 12 && y > FOUNDATION.y - 16) continue;
+    const roll = bag.float(0, 1);
+    if (roll < 0.42) paintFlower(ctx, x, y, bag);
+    else if (roll < 0.62) paintDaisy(ctx, x, y);
+    else paintTuft(ctx, x, y, bag, bag.float(0.8, 1.3));
+  }
+  // A drift of white flowers along the old foundation.
+  for (let i = 0; i < 26; i++) {
+    const x = bag.float(FOUNDATION.x - 10, FOUNDATION.x + FOUNDATION.w + 8);
+    const y = bag.float(FOUNDATION.y + FOUNDATION.h - 4, FOUNDATION.y + FOUNDATION.h + 10);
+    paintDaisy(ctx, x, y);
+  }
+}
+
+function paintFarOrchardFloor(ctx: Ctx, bag: Bag): void {
+  for (let i = 0; i < 34; i++) {
+    const x = bag.float(60 * 16, 74 * 16);
+    const y = bag.float(10 * 16, 34 * 16);
+    if (nearAnyPath(x, y, 18)) continue;
+    paintTuft(ctx, x, y, bag, 0.68);
+    if (bag.chance(0.34)) {
+      ellipse(ctx, x, y, 1.7, 1.3, C.fruit);
+      px(ctx, x - 1, y - 1, '#e98c6b');
+    }
+  }
+  for (let i = 0; i < 30; i++) {
+    const x = bag.float(60 * 16, 74 * 16);
+    const y = bag.float(10 * 16, 34 * 16);
+    if (nearAnyPath(x, y, 16)) continue;
+    if (bag.chance(0.5)) paintClover(ctx, x, y, bag);
+    else paintFlower(ctx, x, y, bag);
   }
 }
 
@@ -474,6 +556,7 @@ export function renderTerrain(): HTMLCanvasElement {
     px(ctx, cx - 2, my + 10, C.waterFoam);
     px(ctx, cx + 3, my + 11, C.waterLight);
   }
+  paintCreek(ctx, bag);
 
   // ---- the farm field's worn edge ----
   for (let x = FIELD.x - 8; x < FIELD.x + FIELD.w + 8; x += 5) {
@@ -486,6 +569,8 @@ export function renderTerrain(): HTMLCanvasElement {
   // ---- meadow, orchard, well clearing, house garden ----
   paintMeadow(ctx, bag);
   paintOrchardFloor(ctx, bag);
+  paintLowerMeadow(ctx, bag);
+  paintFarOrchardFloor(ctx, bag);
   paintWellClearing(ctx, bag);
 
   for (let i = 0; i < 45; i++) {
@@ -534,9 +619,11 @@ export function renderTerrain(): HTMLCanvasElement {
   ellipse(ctx, 43 * 16, 19 * 16, 70, 44, 'rgba(255, 235, 170, 0.04)');
 
   // ---- soft worn ground under the stand, sign, beehives, lanterns ----
-  for (const point of [STAND, SIGN, ...BEEHIVES, ...LANTERNS]) {
+  for (const point of [STAND, SIGN, ORCHARD_BENCH, ...BEEHIVES, ...LANTERNS]) {
     ellipse(ctx, point.x, point.y + 2, 18, 5, 'rgba(126, 96, 60, 0.14)');
   }
+  ellipse(ctx, BRIDGE.cx, BRIDGE.cy + 6, 24, 5, 'rgba(126, 96, 60, 0.14)');
+  ellipse(ctx, FOUNDATION.x + FOUNDATION.w / 2, FOUNDATION.y + FOUNDATION.h, FOUNDATION.w / 2, 8, 'rgba(126, 96, 60, 0.12)');
 
   return canvas;
 }
