@@ -14,27 +14,31 @@
 :root {
   --u: 2.2;
   --font-display: "Pixelify Sans", "Trebuchet MS", sans-serif;
+  --font-ui: "Pixelify Sans", "Trebuchet MS", sans-serif;
   --font-body: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 
-  /* Stardew-style palette: warm wood and cream paper, green only as an accent. */
-  --ink: #3a2415;
-  --ink-soft: #5f4530;
-  --ink-faint: #8a6f52;
-  --paper: #f7e9c9;
-  --paper-hi: #fff8e3;
-  --paper-lo: #dcc79c;
-  --paper-mid: #eedcae;
-  --wood: #a06a3b;
-  --wood-dark: #7c4a26;
-  --wood-deep: #4f3319;
-  --forest: #4d7c3a; /* green is an accent, not the theme */
-  --forest-deep: #3c612c;
-  --moss: #7d9b5a;
-  --rust: #b0563d;
-  --rust-deep: #8a3f2e;
+  /* Previous UI theme (kept): warm paper and ink, gold primary buttons. */
+  --ink: #2b1e16;
+  --ink-soft: #4a3325;
+  --ink-faint: #7a5f47;
+  --paper: #f2e3c0;
+  --paper-hi: #fff6df;
+  --paper-lo: #d9c093;
+  --paper-mid: #e6d2a9;
+  --wood: #5c3a27;
+  --wood-dark: #4a2d1b;
+  --wood-deep: #2b1e16;
+  --forest: #5f8b46;
+  --forest-deep: #3f6333;
+  --moss: #6d9a54;
+  --rust: #c96a5a;
+  --rust-deep: #a44a3c;
   --straw: #e8b45a;
-  --cream: #f7e9c9;
-  --night: #2b1b12;
+  --gold: #e8b45a;
+  --gold-deep: #b97e2f;
+  --cream: #f8ecd0;
+  --muted: #7a5f47;
+  --night: #121812;
 }
 
 * {
@@ -48,7 +52,7 @@ body {
 }
 
 body {
-  background: var(--night);
+  background: #121812;
   color: var(--cream);
   font-family: var(--font-body);
   overflow: hidden;
@@ -104,8 +108,8 @@ a {
   overflow: hidden;
   background-color: var(--night);
   background-image:
-    linear-gradient(rgba(247, 233, 201, 0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(247, 233, 201, 0.025) 1px, transparent 1px);
+    linear-gradient(rgba(248, 236, 208, 0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(248, 236, 208, 0.02) 1px, transparent 1px);
   background-size: 28px 28px;
 }
 
@@ -114,7 +118,7 @@ a {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #2b1b12;
+  background: #121812;
   isolation: isolate;
 }
 
@@ -253,8 +257,8 @@ a {
 
 .chip__badge {
   padding: calc(1.5 * var(--u) * 1px) calc(4 * var(--u) * 1px);
-  background: var(--wood-dark);
-  border: calc(1 * var(--u) * 1px) solid var(--wood-deep);
+  background: var(--forest);
+  border: calc(1 * var(--u) * 1px) solid var(--forest-deep);
   color: var(--paper-hi);
   font-size: calc(5.8 * var(--u) * 1px);
   font-weight: 500;
@@ -976,31 +980,18 @@ body.is-touch .touch__btn {
 .title__content {
   position: relative;
   z-index: 1;
-  width: min(92%, 520px);
-  padding: calc(14 * var(--u) * 1px) calc(16 * var(--u) * 1px);
-  background: var(--wood-dark);
-  background-image: repeating-linear-gradient(
-    90deg,
-    transparent 0 38px,
-    rgba(43, 27, 18, 0.35) 38px 40px,
-    rgba(255, 248, 227, 0.12) 40px 41px
-  );
-  border: calc(3 * var(--u) * 1px) solid var(--wood-deep);
-  box-shadow:
-    inset 0 0 0 2px var(--straw),
-    inset 0 calc(2 * var(--u) * 1px) 0 rgba(255, 248, 227, 0.25),
-    0 calc(6 * var(--u) * 1px) 0 rgba(26, 16, 9, 0.6);
-  color: var(--paper-hi);
+  width: min(92%, calc(470 * var(--u) * 1px));
+  margin-top: calc(-14 * var(--u) * 1px);
   text-align: center;
-  animation: title-in 700ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  animation: title-in 900ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
 }
 
 .title__kicker {
-  display: flex;
+  display: none;
   align-items: center;
   gap: 9px;
   margin: 0 0 13px;
-  color: var(--straw);
+  color: var(--gold);
   font-family: var(--font-display);
   font-size: 11px;
   letter-spacing: 0.2em;
@@ -1021,17 +1012,24 @@ body.is-touch .touch__btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: calc(10 * var(--u) * 1px);
   margin: 0;
-  color: var(--paper-hi);
+  color: var(--cream);
   font-family: var(--font-display);
-  font-size: clamp(44px, 10vw, 72px);
+  font-size: calc(44 * var(--u) * 1px);
   font-weight: 700;
-  letter-spacing: 0.03em;
-  line-height: 0.92;
+  letter-spacing: 0.05em;
+  line-height: 0.9;
   text-shadow:
-    calc(2 * var(--u) * 1px) calc(2 * var(--u) * 1px) 0 var(--wood-deep),
-    0 calc(4 * var(--u) * 1px) 0 rgba(26, 16, 9, 0.45);
+    calc(2 * var(--u) * 1px) 0 0 #2b1e16,
+    calc(-2 * var(--u) * 1px) 0 0 #2b1e16,
+    0 calc(2 * var(--u) * 1px) 0 #2b1e16,
+    0 calc(-2 * var(--u) * 1px) 0 #2b1e16,
+    calc(2 * var(--u) * 1px) calc(2 * var(--u) * 1px) 0 #2b1e16,
+    calc(-2 * var(--u) * 1px) calc(2 * var(--u) * 1px) 0 #2b1e16,
+    calc(2 * var(--u) * 1px) calc(-2 * var(--u) * 1px) 0 #2b1e16,
+    calc(-2 * var(--u) * 1px) calc(-2 * var(--u) * 1px) 0 #2b1e16,
+    0 calc(6 * var(--u) * 1px) 0 rgba(25, 17, 11, 0.45);
 }
 
 .logo__sprig {
@@ -1050,8 +1048,9 @@ body.is-touch .touch__btn {
   max-width: 38ch;
   margin: calc(7 * var(--u) * 1px) auto 0;
   padding-bottom: 16px;
-  border-bottom: 2px solid rgba(255, 248, 227, 0.28);
-  color: var(--paper);
+  border-bottom: 0;
+  color: var(--cream);
+  text-shadow: 1px 1px 0 rgba(43, 30, 22, 0.7), 0 2px 3px rgba(18, 24, 18, 0.55);
   font-family: var(--font-body);
   font-size: 16px;
   line-height: 1.45;
@@ -1067,110 +1066,62 @@ body.is-touch .touch__btn {
 }
 
 .title__actions .btn {
-  width: 100%;
-  justify-content: flex-start;
-}
-
-.title__save {
-  display: none;
-}
-
-.title__foot {
-  max-width: 40ch;
-  margin: 18px auto 0;
-  padding-top: 12px;
-  border-top: 2px dashed rgba(255, 248, 227, 0.3);
-  color: var(--paper-lo);
-  font-family: var(--font-body);
-  font-size: 12px;
-  letter-spacing: 0.01em;
-  line-height: 1.5;
-}
-
-.title__footer {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 12px;
-  z-index: 1;
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  color: rgba(247, 233, 201, 0.7);
-  font-family: var(--font-display);
-  font-size: 10px;
-  letter-spacing: 0.04em;
-}
-
-.title__footer a {
-  color: var(--paper-hi);
-  text-decoration: none;
-  border-bottom: 1px solid rgba(255, 248, 227, 0.4);
-}
-
-.title__footer a:hover {
-  border-bottom-color: var(--paper-hi);
-}
-
-/* -------------------------------- buttons -------------------------------- */
-
-.btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 42px;
-  padding: 9px 18px;
-  background: var(--straw);
-  border: 3px solid var(--wood-deep);
+  min-height: calc(25 * var(--u) * 1px);
+  padding: calc(5 * var(--u) * 1px) calc(14 * var(--u) * 1px);
+  border: calc(2 * var(--u) * 1px) solid #2b1e16;
+  background: var(--paper);
   box-shadow:
-    inset 0 -3px 0 rgba(122, 74, 38, 0.45),
-    inset 0 2px 0 rgba(255, 248, 227, 0.65),
-    0 3px 0 rgba(26, 16, 9, 0.55);
+    inset 0 0 0 1px var(--paper-hi),
+    inset 0 calc(-3 * var(--u) * 1px) 0 rgba(89, 58, 35, 0.18),
+    calc(2 * var(--u) * 1px) calc(3 * var(--u) * 1px) 0 rgba(20, 14, 10, 0.38);
   color: var(--ink);
-  font-family: var(--font-display);
-  font-size: 15px;
+  font-family: var(--font-ui);
+  font-size: calc(8 * var(--u) * 1px);
   font-weight: 600;
   letter-spacing: 0.02em;
   line-height: 1.1;
   text-align: left;
   text-decoration: none;
-  transition: transform 70ms ease, box-shadow 70ms ease, background 100ms ease;
+  transition: transform 90ms ease, background 120ms ease, box-shadow 90ms ease;
 }
 
 .btn:hover {
-  background: #f2c675;
-  filter: brightness(1.04);
+  background: var(--paper-hi);
+  filter: none;
 }
 
 .btn:active {
-  transform: translateY(2px);
-  box-shadow:
-    inset 0 -1px 0 rgba(122, 74, 38, 0.45),
-    inset 0 2px 0 rgba(255, 248, 227, 0.65),
-    0 1px 0 rgba(26, 16, 9, 0.55);
+  transform: translateY(1px);
 }
 
 .btn--primary {
-  background: #7aa84e;
-  border-color: var(--wood-deep);
-  color: var(--paper-hi);
+  background: var(--gold);
+  box-shadow:
+    inset 0 0 0 1px #ffe4a6,
+    inset 0 calc(-3 * var(--u) * 1px) 0 rgba(122, 76, 24, 0.28),
+    calc(2 * var(--u) * 1px) calc(3 * var(--u) * 1px) 0 rgba(20, 14, 10, 0.42);
+  color: #2b1e16;
+  font-size: calc(9.5 * var(--u) * 1px);
+  min-width: calc(150 * var(--u) * 1px);
 }
 
 .btn--primary:hover {
-  background: #8ab65c;
-  filter: brightness(1.05);
+  background: #f2c876;
+  filter: none;
 }
 
 .btn--continue {
   background: var(--paper);
-  border-color: var(--wood-deep);
+  border-color: #2b1e16;
 }
 
 .btn--quiet {
   min-height: 32px;
-  padding: 6px 0;
+  padding: 6px 10px;
   background: transparent;
   border-color: transparent;
   box-shadow: none;
@@ -1205,7 +1156,8 @@ body.is-touch .touch__btn {
 }
 
 .btn--primary.btn--inline {
-  background: #7aa84e;
+  background: var(--gold);
+  color: #2b1e16;
 }
 
 .textbtn {
@@ -1238,24 +1190,25 @@ dialog {
 }
 
 dialog::backdrop {
-  background: rgba(26, 16, 9, 0.76);
+  background: rgba(8, 12, 8, 0.64);
 }
 
 .sheet {
   position: relative;
-  width: min(90vw, 640px);
-  max-height: min(88dvh, 720px);
+  width: min(92vw, 620px);
+  max-height: min(86dvh, 640px);
   margin: auto;
   display: flex;
   flex-direction: column;
   overflow: hidden;
   background: var(--paper);
-  border: 4px solid var(--wood-deep);
+  border: 3px solid var(--ink);
   box-shadow:
-    inset 0 0 0 3px var(--wood),
-    inset 0 0 0 5px var(--paper-lo),
-    0 8px 0 rgba(26, 16, 9, 0.55);
-  animation: sheet-in 160ms cubic-bezier(0.2, 0.8, 0.3, 1);
+    inset 0 0 0 1px var(--paper-hi),
+    inset 0 0 0 4px #d6bb8b,
+    6px 7px 0 rgba(0, 0, 0, 0.28);
+  font-family: var(--font-ui);
+  animation: sheet-in 180ms cubic-bezier(0.2, 0.8, 0.3, 1);
 }
 
 .sheet--small {
@@ -1263,7 +1216,7 @@ dialog::backdrop {
 }
 
 .sheet--finale {
-  border-color: var(--forest-deep);
+  border-color: var(--ink);
 }
 
 .sheet__grain {
@@ -1291,21 +1244,13 @@ dialog::backdrop {
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  padding: 18px 22px 14px;
-  background: var(--wood-dark);
-  background-image: repeating-linear-gradient(
-    90deg,
-    transparent 0 38px,
-    rgba(43, 27, 18, 0.35) 38px 40px,
-    rgba(255, 248, 227, 0.12) 40px 41px
-  );
-  border-bottom: 3px solid var(--wood-deep);
-  color: var(--paper-hi);
+  padding: 18px 22px 12px;
+  border-bottom: 2px solid var(--paper-lo);
 }
 
 .sheet__kicker {
   margin: 0 0 4px;
-  color: var(--straw);
+  color: var(--rust);
   font-family: var(--font-display);
   font-size: 10px;
   letter-spacing: 0.17em;
@@ -1314,8 +1259,8 @@ dialog::backdrop {
 
 .sheet h2 {
   margin: 0;
-  color: var(--paper-hi);
-  text-shadow: 2px 2px 0 var(--wood-deep);
+  color: var(--ink);
+  text-shadow: none;
   font-family: var(--font-display);
   font-size: 24px;
   font-weight: 700;
@@ -1324,27 +1269,27 @@ dialog::backdrop {
 }
 
 .iconbtn {
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   display: grid;
   place-items: center;
   padding: 0;
-  background: var(--straw);
-  border: 2px solid var(--wood-deep);
-  box-shadow: inset 0 -2px 0 rgba(122, 74, 38, 0.5);
-  color: var(--wood-deep);
+  background: var(--paper-mid);
+  border: 2px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  color: var(--ink);
   font-family: var(--font-display);
   font-size: 14px;
   line-height: 1;
 }
 
 .iconbtn:hover {
-  background: #f2c675;
+  background: var(--paper-hi);
 }
 
 .iconbtn:active {
-  transform: translateY(1px);
-  box-shadow: inset 0 0 0 rgba(0, 0, 0, 0);
+  transform: translate(1px, 1px);
+  box-shadow: none;
 }
 
 .tabs {
@@ -1352,21 +1297,15 @@ dialog::backdrop {
   z-index: 1;
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 10px;
-  padding: 10px 18px 0;
-  background: var(--paper-mid);
-  border-bottom: 3px solid var(--wood-deep);
+  gap: 0 20px;
+  padding: 0 22px;
+  border-bottom: 2px solid var(--ink);
 }
 
 .tab {
   position: relative;
-  padding: 7px 12px 9px;
-  background: var(--paper-lo);
-  border: 2px solid var(--wood-deep);
-  border-bottom: 0;
-  border-radius: 6px 6px 0 0;
-  color: var(--ink-soft);
-  margin-bottom: -3px;
+  padding: 9px 1px 8px;
+  color: var(--ink-faint);
   font-family: var(--font-display);
   font-size: 13px;
   font-weight: 500;
@@ -1378,7 +1317,7 @@ dialog::backdrop {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 0;
+  bottom: -2px;
   height: 3px;
   background: transparent;
 }
@@ -1388,9 +1327,8 @@ dialog::backdrop {
 }
 
 .tab.is-active {
-  background: var(--paper);
-  color: var(--ink);
-  z-index: 1;
+  background: transparent;
+  color: var(--rust);
 }
 
 .tab.is-active::after {
@@ -1487,8 +1425,8 @@ dialog::backdrop {
 
 .notes__count {
   padding: 2px 6px;
-  background: var(--wood-dark);
-  border: 1px solid var(--wood-deep);
+  background: var(--forest);
+  border: 1px solid var(--forest-deep);
   color: var(--paper-hi);
   font-size: 10px;
   white-space: nowrap;
@@ -1579,7 +1517,7 @@ dialog::backdrop {
 }
 
 .stat__value {
-  color: var(--wood-dark);
+  color: var(--forest);
   font-family: var(--font-display);
   font-size: 22px;
   line-height: 1;
@@ -1723,8 +1661,8 @@ dialog::backdrop {
 }
 
 .catcard.is-met .catcard__badge {
-  background: var(--wood-dark);
-  border-color: var(--wood-deep);
+  background: var(--forest);
+  border-color: var(--forest-deep);
   color: var(--paper-hi);
 }
 
@@ -2022,8 +1960,11 @@ dialog::backdrop {
   padding: 30px 32px 26px;
   overflow: auto;
   background: #f6efdf;
-  border: 4px solid var(--wood-deep);
-  box-shadow: inset 0 0 0 3px var(--wood), inset 0 0 0 5px var(--paper-lo), 0 8px 0 rgba(26, 16, 9, 0.55);
+  border: 3px solid var(--ink);
+  box-shadow:
+    inset 0 0 0 1px var(--paper-hi),
+    inset 0 0 0 4px #d6bb8b,
+    6px 7px 0 rgba(0, 0, 0, 0.28);
   box-shadow: 8px 8px 0 rgba(35, 21, 12, 0.55);
   color: var(--ink);
   animation: sheet-in 180ms cubic-bezier(0.2, 0.8, 0.3, 1);
@@ -2103,8 +2044,11 @@ dialog::backdrop {
   padding: 28px 30px 26px;
   overflow: auto;
   background: var(--paper);
-  border: 4px solid var(--wood-deep);
-  box-shadow: inset 0 0 0 3px var(--wood), inset 0 0 0 5px var(--paper-lo), 0 8px 0 rgba(26, 16, 9, 0.55);
+  border: 3px solid var(--ink);
+  box-shadow:
+    inset 0 0 0 1px var(--paper-hi),
+    inset 0 0 0 4px #d6bb8b,
+    6px 7px 0 rgba(0, 0, 0, 0.28);
   box-shadow: 8px 8px 0 rgba(35, 21, 12, 0.55);
   color: var(--ink);
   animation: sheet-in 180ms cubic-bezier(0.2, 0.8, 0.3, 1);
@@ -2230,8 +2174,11 @@ dialog::backdrop {
   margin: auto;
   overflow: hidden;
   background: var(--paper);
-  border: 4px solid var(--wood-deep);
-  box-shadow: inset 0 0 0 3px var(--wood), inset 0 0 0 5px var(--paper-lo), 0 8px 0 rgba(26, 16, 9, 0.55);
+  border: 3px solid var(--ink);
+  box-shadow:
+    inset 0 0 0 1px var(--paper-hi),
+    inset 0 0 0 4px #d6bb8b,
+    6px 7px 0 rgba(0, 0, 0, 0.28);
   box-shadow: 8px 8px 0 rgba(35, 21, 12, 0.55);
   color: var(--ink);
   animation: sheet-in 180ms cubic-bezier(0.2, 0.8, 0.3, 1);
@@ -2398,7 +2345,7 @@ dialog::backdrop {
   position: absolute;
   inset: 0;
   z-index: 30;
-  background: #2b1b12;
+  background: #121812;
   opacity: 0;
   pointer-events: none;
   transition: opacity 480ms ease;
@@ -2419,9 +2366,9 @@ dialog::backdrop {
   place-items: center;
   align-content: center;
   gap: 14px;
-  background-color: var(--wood-deep);
+  background-color: #121812;
   background-image:
-    linear-gradient(rgba(247, 233, 201, 0.035) 1px, transparent 1px),
+    linear-gradient(rgba(248, 236, 208, 0.03) 1px, transparent 1px),
     linear-gradient(90deg, rgba(247, 233, 201, 0.035) 1px, transparent 1px);
   background-size: 24px 24px;
   transition: opacity 550ms ease, visibility 550ms;

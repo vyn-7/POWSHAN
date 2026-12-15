@@ -556,6 +556,24 @@ export function renderTerrain(): HTMLCanvasElement {
     px(ctx, cx - 2, my + 10, C.waterFoam);
     px(ctx, cx + 3, my + 11, C.waterLight);
   }
+  // Same treatment at the south outlet: pond bank seals the creek mouth
+  // behind a bar of bank. Cut a straight water channel over the bar so the
+  // outflow visibly leaves the pond and runs south.
+  {
+    const [ox, oy] = CREEK[0];
+    const cx = ox + 3;
+    for (let i = 0; i < 30; i++) {
+      const t = i / 29;
+      const y = Math.round(oy - 12 + i);
+      const wobble = ((i * 5) % 3) - 1;
+      const w = Math.round(10 + t * 3 + wobble);
+      rect(ctx, cx - w, y, w * 2, 1, C.water);
+    }
+    px(ctx, cx - 6, oy + 16, C.waterFoam);
+    px(ctx, cx + 7, oy + 17, C.waterShimmer);
+    px(ctx, cx - 1, oy + 18, C.waterFoam);
+    px(ctx, cx + 3, oy + 19, C.waterLight);
+  }
   paintCreek(ctx, bag);
 
   // ---- the farm field's worn edge ----

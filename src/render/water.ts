@@ -1,5 +1,5 @@
 import type { Ctx } from '../core/canvas';
-import { POND, STREAM } from '../world/layout';
+import { CREEK, POND, STREAM } from '../world/layout';
 
 /** Living water on top of the painted terrain: travelling stream dashes, pond
  *  ripples and a breathing waterfall. Everything is drawn in world pixels, so
@@ -30,6 +30,30 @@ export function drawWater(ctx: Ctx, camX: number, camY: number, time: number): v
   ctx.fillStyle = depth;
   ctx.fillRect(cx - POND.rx, cy - POND.ry, POND.rx * 2, POND.ry * 2);
   ctx.restore();
+
+  // ---- pond: lapping rings near the shore and drifting ripple arcs ----
+  for (let i = 0; i < 5; i++) {
+    const phase = (time * 0.28 + i / 5) % 1;
+    const rr = 0.68 + phase * 0.26;
+    const alpha = 0.3 * (1 - phase) * (0.55 + 0.45 * Math.sin(time * 0.9 + i * 1.3));
+    if (alpha <= 0.02) continue;
+    ctx.strokeStyle = `rgba(214, 236, 222, ${alpha})`;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, POND.rx * rr, POND.ry * rr, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  for (let i = 0; i < 12; i++) {
+    const angle = i * 2.4 + time * 0.05 * (i % 2 === 0 ? 1 : -1);
+    const radius = 0.3 + ((i * 29) % 100) / 160;
+    const x = cx + Math.cos(angle) * POND.rx * radius;
+    const y = cy + Math.sin(angle) * POND.ry * radius;
+    const drift = Math.sin(time * 0.4 + i * 2.1) * 1.5;
+    ctx.fillStyle = 'rgba(232, 244, 236, 0.34)';
+    ctx.fillRect(Math.round(x + drift), Math.round(y), 3, 1);
+    ctx.fillStyle = 'rgba(125, 184, 184, 0.22)';
+    ctx.fillRect(Math.round(x + drift - 1), Math.round(y) + 1, 2, 1);
+  }
 
   // ---- pond: sparkles that catch the light and fade ----
   for (let i = 0; i < 16; i++) {
@@ -64,6 +88,30 @@ export function drawWater(ctx: Ctx, camX: number, camY: number, time: number): v
       ctx.fillStyle = `rgba(207, 228, 212, ${alpha})`;
       ctx.fillRect(Math.round(px + nx * offset), Math.round(py + ny * offset), 4, 1);
       ctx.fillStyle = `rgba(125, 184, 184, ${alpha * 0.8})`;
+      ctx.fillRect(Math.round(px - nx * offset * 0.6), Math.round(py - ny * offset * 0.6) + 1, 3, 1);
+    }
+  }
+
+  // ---- creek: dashes carried south, under the bridge ----
+  for (let s = 0; s < CREEK.length - 1; s++) {
+    const [x1, y1] = CREEK[s];
+    const [x2, y2] = CREEK[s + 1];
+    const length = Math.hypot(x2 - x1, y2 - y1);
+    const angle = Math.atan2(y2 - y1, x2 - x1);
+    const nx = Math.cos(angle + Math.PI / 2);
+    const ny = Math.sin(angle + Math.PI / 2);
+    const count = Math.max(2, Math.floor(length / 13));
+    for (let i = 0; i < count; i++) {
+      const t = (time * 0.15 + i / count + s * 0.19) % 1;
+      const along = Math.sin(t * Math.PI);
+      if (along <= 0) continue;
+      const px = x1 + (x2 - x1) * t - camX;
+      const py = y1 + (y2 - y1) * t - camY;
+      const offset = Math.sin(t * Math.PI * 3 + time * 1.3 + i * 1.4) * 3;
+      const alpha = along * 0.42;
+      ctx.fillStyle = `rgba(207, 228, 212, ${alpha})`;
+      ctx.fillRect(Math.round(px + nx * offset), Math.round(py + ny * offset), 4, 1);
+      ctx.fillStyle = `rgba(125, 184, 184, ${alpha * 0.75})`;
       ctx.fillRect(Math.round(px - nx * offset * 0.6), Math.round(py - ny * offset * 0.6) + 1, 3, 1);
     }
   }

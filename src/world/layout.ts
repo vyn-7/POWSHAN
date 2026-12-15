@@ -52,7 +52,7 @@ export const SCARECROW = { x: 18.5 * TILE, y: 12.9 * TILE };
 export const MAILBOX = { x: 13.05 * TILE, y: 13.25 * TILE };
 
 /** A footbridge over the creek, east of the pond. The deck runs east-west. */
-export const BRIDGE = { cx: 54.6 * TILE, cy: 38.2 * TILE, w: 5.6 * TILE, h: 2.6 * TILE };
+export const BRIDGE = { cx: 54.5 * TILE, cy: 38.2 * TILE, w: 6.5 * TILE, h: 2.6 * TILE };
 
 /** The far orchard on the east bank, and its bench. */
 export const ORCHARD_BENCH = { x: 67.5 * TILE, y: 32 * TILE };
@@ -268,9 +268,11 @@ export const STREAM: Array<[number, number]> = [
 
 /** The pond's outflow runs south, under the footbridge, to the lower edge. */
 export const CREEK: Array<[number, number]> = [
-  [52.8 * TILE, 30.2 * TILE],
-  [54.4 * TILE, 34.5 * TILE],
-  [53.8 * TILE, 39 * TILE],
+  [52.8 * TILE, 29.4 * TILE],
+  [53.6 * TILE, 31.8 * TILE],
+  [54.5 * TILE, 35.5 * TILE],
+  [54.5 * TILE, 38.2 * TILE],
+  [54.6 * TILE, 41 * TILE],
   [55.4 * TILE, 44 * TILE],
   [57.8 * TILE, 49 * TILE],
   [60.4 * TILE, 54 * TILE],
@@ -292,17 +294,18 @@ export const SOLID_RECTS: Rect[] = [
   { x: STAND.x - 24, y: STAND.y - 8, w: 48, h: 24 },
   { x: BENCH.x - 22, y: BENCH.y - 9, w: 44, h: 13 },
   { x: SCARECROW.x - 7, y: SCARECROW.y - 6, w: 14, h: 8 },
-  // Footbridge rails. The deck itself is walkable.
+  // Footbridge rails, seated on the sprite's drawn rail bands. The deck
+  // between them is walkable.
   {
-    x: BRIDGE.cx - BRIDGE.w / 2,
-    y: BRIDGE.cy - BRIDGE.h / 2 - 2,
-    w: BRIDGE.w,
+    x: BRIDGE.cx - BRIDGE.w / 2 + 8,
+    y: BRIDGE.cy - 19,
+    w: BRIDGE.w - 16,
     h: 4,
   },
   {
-    x: BRIDGE.cx - BRIDGE.w / 2,
-    y: BRIDGE.cy + BRIDGE.h / 2 - 2,
-    w: BRIDGE.w,
+    x: BRIDGE.cx - BRIDGE.w / 2 + 8,
+    y: BRIDGE.cy + 10,
+    w: BRIDGE.w - 16,
     h: 4,
   },
   // The fallen farmhouse's chimney.
@@ -375,12 +378,12 @@ function distanceToSegment(px: number, py: number, x1: number, y1: number, x2: n
   return Math.hypot(px - (x1 + dx * t), py - (y1 + dy * t));
 }
 
-function onBridge(x: number, y: number): boolean {
+export function onBridge(x: number, y: number): boolean {
   return (
     x > BRIDGE.cx - BRIDGE.w / 2 &&
     x < BRIDGE.cx + BRIDGE.w / 2 &&
-    y > BRIDGE.cy - BRIDGE.h / 2 &&
-    y < BRIDGE.cy + BRIDGE.h / 2
+    y > BRIDGE.cy - 15 &&
+    y < BRIDGE.cy + 14
   );
 }
 

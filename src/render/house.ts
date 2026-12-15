@@ -641,55 +641,57 @@ export function makeStones(seed = 1): Sprite {
 /** A narrow wooden footbridge over the creek. The walkable deck is the middle
  *  band; the rails are separate colliders in the world layout. */
 export function makeBridge(): Sprite {
-  const w = 96;
-  const h = 46;
+  const w = 118;
+  const h = 52;
   const canvas = createCanvas(w, h);
   const ctx = context(canvas);
   const bag = new Bag(311);
 
-  softShadow(ctx, w / 2, h - 1, 42, 4, 0.2);
+  softShadow(ctx, w / 2, h - 1, 52, 4, 0.2);
 
   // Stone abutments at each bank.
-  for (const x of [0, 88]) {
-    rect(ctx, x, 14, 8, 24, C.stoneDark);
-    rect(ctx, x + 1, 15, 6, 22, C.stone);
-    rect(ctx, x + 1, 15, 6, 2, C.stoneLight);
-    rect(ctx, x + 2, 24, 4, 2, C.stoneWarm);
+  for (const x of [3, 108]) {
+    rect(ctx, x, 20, 8, 26, C.stoneDark);
+    rect(ctx, x + 1, 21, 6, 24, C.stone);
+    rect(ctx, x + 1, 21, 6, 2, C.stoneLight);
+    rect(ctx, x + 2, 31, 4, 2, C.stoneWarm);
   }
 
-  // Deck.
-  rect(ctx, 6, 16, 84, 16, C.woodDarker);
-  rect(ctx, 7, 17, 82, 14, C.wood);
-  for (let x = 8; x < 88; x += 7) {
-    rect(ctx, x, 18, 5, 12, bag.chance(0.5) ? C.woodLight : C.wood);
-    px(ctx, x + 1, 19, '#8f6a45');
-    px(ctx, x + 4, 28, C.woodDark);
+  // Deck: sits between the rails at sprite y 23 to 38.
+  rect(ctx, 10, 22, 98, 17, C.woodDarker);
+  rect(ctx, 11, 23, 96, 15, C.wood);
+  for (let x = 12; x < 106; x += 7) {
+    rect(ctx, x, 24, 5, 13, bag.chance(0.5) ? C.woodLight : C.wood);
+    px(ctx, x + 1, 25, '#8f6a45');
+    px(ctx, x + 4, 35, C.woodDark);
   }
-  rect(ctx, 7, 17, 82, 1, C.woodLight);
-  rect(ctx, 7, 30, 82, 1, C.woodDarker);
+  rect(ctx, 11, 23, 96, 1, C.woodLight);
+  rect(ctx, 11, 37, 96, 1, C.woodDarker);
   // A little moss where the deck meets the banks.
-  for (const x of [8, 83]) {
-    px(ctx, x, 18, C.leaf[1]);
-    px(ctx, x + 2, 20, C.leaf[2]);
-    px(ctx, x + 1, 29, C.leafDark);
+  for (const x of [12, 102]) {
+    px(ctx, x, 24, C.leaf[1]);
+    px(ctx, x + 2, 26, C.leaf[2]);
+    px(ctx, x + 1, 36, C.leafDark);
   }
 
-  // Rails and posts.
-  for (const y of [8, 34]) {
-    rect(ctx, 6, y, 84, 3, C.woodDark);
-    rect(ctx, 7, y, 82, 1, C.woodLight);
+  // Rails and posts. The top rail is the north rail; the bottom rail is the
+  // south rail. The walkable deck is the band between them.
+  for (const y of [12, 40]) {
+    rect(ctx, 10, y, 98, 3, C.woodDark);
+    rect(ctx, 11, y, 96, 1, C.woodLight);
   }
-  for (const x of [8, 30, 52, 74, 88]) {
-    rect(ctx, x, 8, 3, 28, C.woodDark);
-    rect(ctx, x + 1, 9, 1, 26, C.wood);
-    px(ctx, x + 1, 8, C.woodLight);
+  for (const x of [12, 36, 60, 84, 105]) {
+    rect(ctx, x, 12, 3, 31, C.woodDark);
+    rect(ctx, x + 1, 12, 1, 31, C.wood);
+    px(ctx, x + 1, 12, C.woodLight);
   }
   // Diagonal brace at each end.
-  linePx(ctx, 9, 11, 18, 20, C.woodDark);
-  linePx(ctx, 87, 11, 78, 20, C.woodDark);
+  linePx(ctx, 13, 15, 24, 25, C.woodDark);
+  linePx(ctx, 105, 15, 94, 25, C.woodDark);
 
   return sprite(canvas);
 }
+
 
 /** The first farmhouse: a rectangle of footings and one standing chimney. */
 export function makeFoundation(): Sprite {
