@@ -56,11 +56,11 @@ export const MAILBOX = { x: 13.05 * TILE, y: 13.25 * TILE };
  *  this is the contract makeBridge() paints to and the colliders below use.
  *  Deck band: y -12..12. North rail band: y -16..-12. South rail: y 12..16.
  *  Rail colliders follow the bands; onBridge() exempts the deck band.
- *  The deck centre sits half a tile north of the creek bend so the sprite
+ *  The deck centre sits a full tile north of the creek bend so the sprite
  *  meets the dirt path centreline flush at both ends. */
 export const BRIDGE = {
   cx: 54.5 * TILE,
-  cy: 37.7 * TILE,
+  cy: 37.2 * TILE,
   w: 6.5 * TILE,
   h: 2.6 * TILE,
   deckTop: -12,
@@ -260,10 +260,10 @@ export const PATHS: Array<Array<[number, number]>> = [
     [47 * TILE, 26.8 * TILE],
     [46.6 * TILE, 30 * TILE],
     [48 * TILE, 33.4 * TILE],
-    [50.2 * TILE, 37.1 * TILE],
-    [51.9 * TILE, 37.7 * TILE],
-    [57.1 * TILE, 37.7 * TILE],
-    [59.2 * TILE, 37.7 * TILE],
+    [50.2 * TILE, 36.7 * TILE],
+    [51.9 * TILE, 37.2 * TILE],
+    [57.1 * TILE, 37.2 * TILE],
+    [59.2 * TILE, 37.2 * TILE],
     [63 * TILE, 36.4 * TILE],
     [66.2 * TILE, 33 * TILE],
     [67.5 * TILE, 32 * TILE],
