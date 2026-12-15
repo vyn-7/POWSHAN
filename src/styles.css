@@ -7,8 +7,9 @@
 }
 
 /* --------------------------------------------------------------------------
-   Powshan UI. Stardew-style: dark wood frames, cream paper panels, gold
-   accents. Green appears only in small meters and badges, not as the theme.
+   Powshan UI. Warm paper panels, ink borders, gold primary buttons.
+   HUD sizes derive from --u (set in main.ts from the viewport), sheets use
+   plain px. Panels are rectangular; nothing is a pill except touch buttons.
    -------------------------------------------------------------------------- */
 
 :root {
@@ -270,7 +271,8 @@ a {
   align-items: center;
   gap: calc(4 * var(--u) * 1px) calc(6 * var(--u) * 1px);
   padding: calc(4 * var(--u) * 1px) calc(8 * var(--u) * 1px);
-  background: rgba(58, 38, 22, 0.95);
+  min-height: calc(15 * var(--u) * 1px);
+  background: #3f2a1a;
   border: calc(2 * var(--u) * 1px) solid #2b1b12;
   box-shadow:
     inset 0 0 0 1px rgba(247, 233, 201, 0.14),
@@ -319,8 +321,9 @@ a {
 }
 
 .energy {
-  display: flex;
+  display: inline-flex;
   flex-direction: column;
+  align-self: flex-start;
   gap: calc(3 * var(--u) * 1px);
   padding: calc(4 * var(--u) * 1px) calc(6 * var(--u) * 1px);
   background: var(--paper);
@@ -339,7 +342,7 @@ a {
 }
 
 .energy__track {
-  width: calc(74 * var(--u) * 1px);
+  width: calc(70 * var(--u) * 1px);
   height: calc(6 * var(--u) * 1px);
   background: var(--paper-lo);
   border: calc(1 * var(--u) * 1px) solid var(--wood-deep);
@@ -367,13 +370,15 @@ a {
 }
 
 .chips {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: calc(4 * var(--u) * 1px);
 }
 
 .mini {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: calc(3 * var(--u) * 1px);
   padding: calc(2 * var(--u) * 1px) calc(5 * var(--u) * 1px);
   background: var(--paper);
@@ -627,7 +632,7 @@ a {
 .hint {
   position: absolute;
   right: calc(9 * var(--u) * 1px);
-  bottom: calc(9 * var(--u) * 1px);
+  bottom: calc(58 * var(--u) * 1px);
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
@@ -859,7 +864,7 @@ body.is-touch .slot__count {
 
 body.is-touch .hud__left {
   left: max(calc(6 * var(--u) * 1px), env(safe-area-inset-left));
-  bottom: calc(78 * var(--u) * 1px + env(safe-area-inset-bottom));
+  bottom: calc(max(112px, calc(50 * var(--u) * 1px)) + calc(24 * var(--u) * 1px) + env(safe-area-inset-bottom));
   gap: calc(3 * var(--u) * 1px);
 }
 
@@ -887,7 +892,7 @@ body.is-touch .mini canvas {
 }
 
 body.is-touch .prompt {
-  bottom: calc(44 * var(--u) * 1px + env(safe-area-inset-bottom));
+  bottom: calc(96 * var(--u) * 1px + env(safe-area-inset-bottom));
   gap: 0;
   padding: calc(3 * var(--u) * 1px) calc(6 * var(--u) * 1px);
   font-size: calc(6 * var(--u) * 1px);
@@ -898,7 +903,7 @@ body.is-touch .prompt kbd {
 }
 
 body.is-touch .dialogue {
-  bottom: calc(46 * var(--u) * 1px + env(safe-area-inset-bottom));
+  bottom: calc(98 * var(--u) * 1px + env(safe-area-inset-bottom));
   width: min(88%, 560px);
   max-height: 34dvh;
   grid-template-columns: auto minmax(0, 1fr);
@@ -929,8 +934,8 @@ body.is-touch .toast {
 body.is-touch .stick {
   left: max(calc(10 * var(--u) * 1px), env(safe-area-inset-left));
   bottom: calc(14 * var(--u) * 1px + env(safe-area-inset-bottom));
-  width: calc(50 * var(--u) * 1px);
-  height: calc(50 * var(--u) * 1px);
+  width: max(112px, calc(50 * var(--u) * 1px));
+  height: max(112px, calc(50 * var(--u) * 1px));
 }
 
 body.is-touch .stick__knob {
@@ -945,8 +950,8 @@ body.is-touch .touch__actions {
 }
 
 body.is-touch .touch__btn {
-  width: calc(40 * var(--u) * 1px);
-  height: calc(40 * var(--u) * 1px);
+  width: max(56px, calc(40 * var(--u) * 1px));
+  height: max(56px, calc(40 * var(--u) * 1px));
   font-size: calc(5.8 * var(--u) * 1px);
 }
 
@@ -1047,7 +1052,7 @@ body.is-touch .touch__btn {
 .title__sub {
   max-width: 38ch;
   margin: calc(7 * var(--u) * 1px) auto 0;
-  padding-bottom: 16px;
+  padding-bottom: 0;
   border-bottom: 0;
   color: var(--cream);
   text-shadow: 1px 1px 0 rgba(43, 30, 22, 0.7), 0 2px 3px rgba(18, 24, 18, 0.55);
@@ -1060,17 +1065,17 @@ body.is-touch .touch__btn {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 9px;
-  max-width: 300px;
-  margin: 20px auto 0;
+  gap: calc(5 * var(--u) * 1px);
+  width: min(300px, 72vw);
+  margin: calc(9 * var(--u) * 1px) auto 0;
 }
 
-.title__actions .btn {
+.btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: calc(25 * var(--u) * 1px);
+  min-height: calc(17 * var(--u) * 1px);
   padding: calc(5 * var(--u) * 1px) calc(14 * var(--u) * 1px);
   border: calc(2 * var(--u) * 1px) solid #2b1e16;
   background: var(--paper);
@@ -1087,6 +1092,11 @@ body.is-touch .touch__btn {
   text-align: left;
   text-decoration: none;
   transition: transform 90ms ease, background 120ms ease, box-shadow 90ms ease;
+}
+
+.title__actions .btn {
+  min-height: calc(25 * var(--u) * 1px);
+  width: 100%;
 }
 
 .btn:hover {
@@ -1106,7 +1116,6 @@ body.is-touch .touch__btn {
     calc(2 * var(--u) * 1px) calc(3 * var(--u) * 1px) 0 rgba(20, 14, 10, 0.42);
   color: #2b1e16;
   font-size: calc(9.5 * var(--u) * 1px);
-  min-width: calc(150 * var(--u) * 1px);
 }
 
 .btn--primary:hover {
@@ -1196,7 +1205,7 @@ dialog::backdrop {
 .sheet {
   position: relative;
   width: min(92vw, 620px);
-  max-height: min(86dvh, 640px);
+  max-height: min(92dvh, 820px);
   margin: auto;
   display: flex;
   flex-direction: column;
@@ -1244,7 +1253,7 @@ dialog::backdrop {
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  padding: 18px 22px 12px;
+  padding: 18px 22px;
   border-bottom: 2px solid var(--paper-lo);
 }
 
@@ -1269,8 +1278,9 @@ dialog::backdrop {
 }
 
 .iconbtn {
-  width: 30px;
-  height: 30px;
+  width: 36px;
+  height: 36px;
+  flex: none;
   display: grid;
   place-items: center;
   padding: 0;
@@ -1336,7 +1346,7 @@ dialog::backdrop {
 }
 
 .sheet__body {
-  padding: 18px 22px 22px;
+  padding: 20px 22px 22px;
   overflow: auto;
   color: var(--ink-soft);
   font-family: var(--font-body);
@@ -1381,7 +1391,7 @@ dialog::backdrop {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 12px 22px;
+  padding: 14px 22px;
   border-top: 2px dashed var(--paper-lo);
   color: var(--ink-faint);
   font-size: 12px;
@@ -1440,16 +1450,16 @@ dialog::backdrop {
 
 .goal {
   display: grid;
-  grid-template-columns: 18px minmax(0, 1fr) auto;
-  gap: 10px;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  gap: 12px;
   align-items: start;
-  padding: 11px 0;
+  padding: 12px 0;
   border-bottom: 1px dashed #c4b79d;
 }
 
 .goal__box {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   display: grid;
   place-items: center;
   margin-top: 1px;
@@ -1605,19 +1615,19 @@ dialog::backdrop {
 
 .catcard {
   display: grid;
-  grid-template-columns: 52px minmax(0, 1fr);
+  grid-template-columns: 60px minmax(0, 1fr);
   grid-template-rows: auto auto;
-  gap: 8px 10px;
+  gap: 10px 12px;
   align-content: start;
-  padding: 10px;
+  padding: 12px;
   background: var(--paper-mid);
   border: 2px solid var(--ink);
 }
 
 .catcard__portrait {
   grid-row: 1 / span 2;
-  width: 52px;
-  height: 52px;
+  width: 60px;
+  height: 60px;
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -1673,8 +1683,8 @@ dialog::backdrop {
 }
 
 .hearts span {
-  width: 9px;
-  height: 9px;
+  width: 11px;
+  height: 11px;
   background: var(--paper-hi);
   border: 1px solid var(--ink);
 }
@@ -1884,7 +1894,7 @@ dialog::backdrop {
 
 .pause__sound input[type="range"] {
   width: 100%;
-  height: 8px;
+  height: 12px;
   appearance: none;
   -webkit-appearance: none;
   background: var(--paper-lo);
@@ -1894,16 +1904,16 @@ dialog::backdrop {
 .pause__sound input[type="range"]::-webkit-slider-thumb {
   appearance: none;
   -webkit-appearance: none;
-  width: 14px;
-  height: 14px;
+  width: 20px;
+  height: 20px;
   background: var(--rust);
   border: 2px solid var(--ink);
   border-radius: 0;
 }
 
 .pause__sound input[type="range"]::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
+  width: 20px;
+  height: 20px;
   background: var(--rust);
   border: 2px solid var(--ink);
   border-radius: 0;
@@ -1915,9 +1925,11 @@ dialog::backdrop {
 }
 
 #volume-value {
-  min-width: 2ch;
+  min-width: 3ch;
   color: var(--ink-faint);
-  font-size: 11px;
+  font-family: var(--font-display);
+  font-size: 12px;
+  line-height: 1;
   text-align: right;
 }
 
@@ -1965,7 +1977,6 @@ dialog::backdrop {
     inset 0 0 0 1px var(--paper-hi),
     inset 0 0 0 4px #d6bb8b,
     6px 7px 0 rgba(0, 0, 0, 0.28);
-  box-shadow: 8px 8px 0 rgba(35, 21, 12, 0.55);
   color: var(--ink);
   animation: sheet-in 180ms cubic-bezier(0.2, 0.8, 0.3, 1);
 }
@@ -2039,9 +2050,9 @@ dialog::backdrop {
 .intro {
   position: relative;
   width: min(90vw, 480px);
-  max-height: min(90dvh, 720px);
+  max-height: min(92dvh, 720px);
   margin: auto;
-  padding: 28px 30px 26px;
+  padding: 28px 30px 28px;
   overflow: auto;
   background: var(--paper);
   border: 3px solid var(--ink);
@@ -2049,7 +2060,6 @@ dialog::backdrop {
     inset 0 0 0 1px var(--paper-hi),
     inset 0 0 0 4px #d6bb8b,
     6px 7px 0 rgba(0, 0, 0, 0.28);
-  box-shadow: 8px 8px 0 rgba(35, 21, 12, 0.55);
   color: var(--ink);
   animation: sheet-in 180ms cubic-bezier(0.2, 0.8, 0.3, 1);
 }
@@ -2179,7 +2189,6 @@ dialog::backdrop {
     inset 0 0 0 1px var(--paper-hi),
     inset 0 0 0 4px #d6bb8b,
     6px 7px 0 rgba(0, 0, 0, 0.28);
-  box-shadow: 8px 8px 0 rgba(35, 21, 12, 0.55);
   color: var(--ink);
   animation: sheet-in 180ms cubic-bezier(0.2, 0.8, 0.3, 1);
 }
@@ -2461,6 +2470,26 @@ dialog::backdrop {
 
 /* ------------------------------- responsive ------------------------------ */
 
+/* Mid widths (tablet / small laptop): sheets stage down before phone rules. */
+@media (max-width: 900px) {
+  .sheet {
+    width: min(94vw, 600px);
+    max-height: min(90dvh, 760px);
+  }
+
+  .sheet h2 {
+    font-size: 22px;
+  }
+
+  .catlist {
+    grid-template-columns: 1fr;
+  }
+
+  .cutscene__body h2 {
+    font-size: 32px;
+  }
+}
+
 @media (max-width: 700px) {
   .sheet,
   .letter {
@@ -2471,12 +2500,8 @@ dialog::backdrop {
     font-size: 21px;
   }
 
-  .catlist {
-    grid-template-columns: 1fr;
-  }
-
   .letter {
-    padding: 24px 22px 22px;
+    padding: 24px 22px 24px;
   }
 
   .letter__body {
@@ -2573,7 +2598,7 @@ dialog::backdrop {
   }
 
   .goal {
-    grid-template-columns: 18px minmax(0, 1fr);
+    grid-template-columns: 20px minmax(0, 1fr);
   }
 
   .goal__meta {
@@ -2600,7 +2625,7 @@ dialog::backdrop {
 /* Short landscape phones: keep cards inside the screen. */
 @media (max-height: 620px) {
   .sheet__head {
-    padding: 12px 16px 9px;
+    padding: 12px 16px;
   }
 
   .sheet h2 {
@@ -2608,7 +2633,7 @@ dialog::backdrop {
   }
 
   .sheet__body {
-    padding: 12px 16px 14px;
+    padding: 14px 16px 16px;
   }
 
   .sheet__body > .lede {
@@ -2682,7 +2707,7 @@ dialog::backdrop {
   }
 
   .title__content {
-    padding: 18px 22px;
+    margin-top: 0;
   }
 
   .logo {
@@ -2691,7 +2716,6 @@ dialog::backdrop {
 
   .title__sub {
     margin-top: 9px;
-    padding-bottom: 10px;
     font-size: 14px;
   }
 
@@ -2702,6 +2726,67 @@ dialog::backdrop {
 
   .title__foot {
     display: none;
+  }
+}
+
+/* Narrow landscape phones (touch): compact HUD so it clears the stick/buttons. */
+@media (max-width: 900px) and (max-height: 500px) and (pointer: coarse) {
+  body.is-touch .hud__top {
+    top: max(8px, env(safe-area-inset-top));
+    left: max(8px, env(safe-area-inset-left));
+    right: max(8px, env(safe-area-inset-right));
+  }
+
+  body.is-touch .status {
+    min-height: calc(21 * var(--u) * 1px);
+  }
+
+  .status__weather-label,
+  .status__date {
+    display: none;
+  }
+
+  body.is-touch .hotbar {
+    bottom: calc(6px + env(safe-area-inset-bottom));
+    padding: 4px;
+    gap: 4px;
+  }
+
+  body.is-touch .slot {
+    width: 44px;
+    height: 44px;
+  }
+
+  body.is-touch .slot canvas {
+    width: 26px;
+    height: 26px;
+  }
+
+  body.is-touch .hud__left {
+    bottom: calc(150px + env(safe-area-inset-bottom));
+  }
+
+  body.is-touch .stick {
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    width: 112px;
+    height: 112px;
+  }
+
+  body.is-touch .touch__actions {
+    bottom: calc(14px + env(safe-area-inset-bottom));
+  }
+
+  body.is-touch .dialogue {
+    bottom: calc(150px + env(safe-area-inset-bottom));
+    width: min(92%, 560px);
+  }
+
+  body.is-touch .prompt {
+    bottom: calc(146px + env(safe-area-inset-bottom));
+  }
+
+  body.is-touch .toast {
+    top: calc(64px + env(safe-area-inset-top));
   }
 }
 
