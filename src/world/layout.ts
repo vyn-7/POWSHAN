@@ -54,18 +54,19 @@ export const MAILBOX = { x: 13.05 * TILE, y: 13.25 * TILE };
 /** A footbridge over the creek, east of the pond. The deck runs east-west.
  *  One geometry in deck-local pixels (origin at the deck centre, y down):
  *  this is the contract makeBridge() paints to and the colliders below use.
- *  The restored sprite paints its deck at y -8..8 with rails at y -18..-15
- *  (north) and y 10..12 (south), posts spanning both. Rail colliders follow
- *  the painted bands; onBridge() exempts the deck band. */
+ *  Deck band: y -12..12. North rail band: y -16..-12. South rail: y 12..16.
+ *  Rail colliders follow the bands; onBridge() exempts the deck band.
+ *  The deck centre sits half a tile north of the creek bend so the sprite
+ *  meets the dirt path centreline flush at both ends. */
 export const BRIDGE = {
   cx: 54.5 * TILE,
-  cy: 38.2 * TILE,
+  cy: 37.7 * TILE,
   w: 6.5 * TILE,
   h: 2.6 * TILE,
-  deckTop: -8,
-  deckBottom: 8,
-  railNTop: -18,
-  railSTop: 10,
+  deckTop: -12,
+  deckBottom: 12,
+  railNTop: -16,
+  railSTop: 12,
   railOutset: 8,
 } as const;
 
@@ -259,10 +260,10 @@ export const PATHS: Array<Array<[number, number]>> = [
     [47 * TILE, 26.8 * TILE],
     [46.6 * TILE, 30 * TILE],
     [48 * TILE, 33.4 * TILE],
-    [50.2 * TILE, 36.4 * TILE],
-    [51.9 * TILE, 38.2 * TILE],
-    [57.1 * TILE, 38.2 * TILE],
-    [59.4 * TILE, 37.4 * TILE],
+    [50.2 * TILE, 37.1 * TILE],
+    [51.9 * TILE, 37.7 * TILE],
+    [57.1 * TILE, 37.7 * TILE],
+    [59.2 * TILE, 37.7 * TILE],
     [63 * TILE, 36.4 * TILE],
     [66.2 * TILE, 33 * TILE],
     [67.5 * TILE, 32 * TILE],
